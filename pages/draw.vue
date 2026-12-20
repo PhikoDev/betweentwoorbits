@@ -11,7 +11,6 @@ import { THEMES, FONT_DISPLAY_ITALIC, FONT_UI, type ThemeId } from '~/lib/themes
 import { birthdayError, todayIso } from '~/utils/dates'
 import { saveBlob } from '~/utils/download'
 import { createTonePlayer } from '~/utils/tones'
-import { PRODUCTS, DOWNLOAD_DAYS, formatPrice } from '~/config/products'
 
 useHead({ title: 'Your sky, drawn', meta: [{ name: 'robots', content: 'noindex' }] })
 
@@ -274,43 +273,10 @@ async function copyLink() {
 
 const themeOptions = Object.values(THEMES)
 
-// ---- Make it real: the print file ----
-const product = PRODUCTS.digital
-const printName = ref('')
-const printTime = ref('')
-const printPlace = ref('')
-const consent = ref(false)
-const buyState = ref<'idle' | 'working' | 'error'>('idle')
-const buyError = ref('')
+// ---- Make it real ----
 const endDate = ref<string | undefined>()
-watch(phase, (p) => { if (p === 'done' && !printName.value) printName.value = name.value })
 watch(span, () => { endDate.value = span.value === 'sinceBirth' ? todayIso() : undefined }, { immediate: true })
 
-async function buy() {
-  buyError.value = ''
-  if (!consent.value) {
-    buyState.value = 'error'
-    buyError.value = 'Tick the box above to confirm the immediate download.'
-    return
-  }
-  buyState.value = 'working'
-  try {
-    const res = await fetch('/api/checkout', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({
-        product: product.id, consent: true, date: date.value, duration: span.value, today: endDate.value,
-        theme: themeId.value, name: printName.value, time: printTime.value, place: printPlace.value,
-      }),
-    })
-    const data = await res.json().catch(() => null)
-    if (!res.ok || !data?.url) throw new Error(data?.message ?? `The server answered ${res.status}.`)
-    window.location.href = data.url
-  } catch (e) {
-    buyState.value = 'error'
-    buyError.value = `Checkout could not start. ${(e as Error).message}`
-  }
-}
 const summary = computed(() => sign.value ? `${signName(sign.value)}, ${longDate(date.value)}` : '')
 </script>
 
@@ -375,44 +341,10 @@ const summary = computed(() => sign.value ? `${signName(sign.value)}, ${longDate
           <p class="draw__summary">{{ summary }}</p>
         </section>
 
-        <section v-if="phase === 'done' && sign" class="keep" aria-labelledby="keep-title">
-          <div class="keep__preview">
-            <PrintPreview
-              :sign="sign" :date="date" :duration="span" :end-date="endDate" :theme="themeId"
-              :name="printName" :time="printTime" :place="printPlace"
-            />
-          </div>
-          <form class="keep__form" novalidate @submit.prevent="buy">
-            <h2 id="keep-title">Keep it in full resolution</h2>
-            <p class="keep__what">{{ product.summary }} Your name, birthday and place are set under the drawing. Sent by email right after payment; the link works for {{ DOWNLOAD_DAYS }} days.</p>
-
-            <div class="keep__fields">
-              <label class="field">
-                <span>Name on the print</span>
-                <input v-model="printName" type="text" maxlength="40" autocomplete="given-name">
-              </label>
-              <label class="field">
-                <span>Time of birth <small>(optional)</small></span>
-                <input v-model="printTime" type="text" maxlength="20" placeholder="14:30">
-              </label>
-              <label class="field field--wide">
-                <span>Place of birth <small>(optional)</small></span>
-                <input v-model="printPlace" type="text" maxlength="60" placeholder="Zürich" autocomplete="address-level2">
-              </label>
-            </div>
-
-            <label class="keep__consent">
-              <input v-model="consent" type="checkbox" required>
-              <span>Send me the files right away. I understand that once the download starts, I can no longer withdraw from this purchase.</span>
-            </label>
-
-            <button class="btn btn--solid" type="submit" :disabled="buyState === 'working'">
-              {{ buyState === 'working' ? 'Opening checkout…' : `Buy the print file, ${formatPrice(product.amount)}` }}
-            </button>
-            <p v-if="buyState === 'error'" class="draw__note draw__note--error" role="alert">{{ buyError }}</p>
-            <p class="keep__fine">Payment by Stripe. <NuxtLink to="/legal/terms">Terms</NuxtLink> and <NuxtLink to="/legal/privacy">privacy</NuxtLink>.</p>
-          </form>
-        </section>
+        <MakeItReal
+          v-if="phase === 'done' && sign"
+          :sign="sign" :date="date" :duration="span" :end-date="endDate" :theme="themeId" :name="name"
+        />
       </main>
     </template>
   </div>
@@ -497,49 +429,6 @@ label:has(input:focus-visible) .swatch { outline: 2px solid var(--page-text); ou
 .is-night .btn:not(.btn--quiet):hover { background: rgba(255, 255, 255, 0.06); }
 .is-night .btn--solid:hover { background: var(--page-text); opacity: 0.9; }
 .is-night :focus-visible { outline-color: var(--page-text); }
-
-.keep {
-  display: grid;
-  grid-template-columns: minmax(0, 22rem) minmax(0, 28rem);
-  justify-content: center;
-  align-items: start;
-  gap: 2.5rem clamp(2rem, 6vw, 5rem);
-  padding: 3.5rem var(--gutter) 5rem;
-  border-top: 1px solid color-mix(in srgb, var(--page-text) 18%, transparent);
-}
-.keep h2 { font-size: var(--step-3); color: var(--page-text); }
-.keep__what { margin: 0.75rem 0 1.75rem; color: var(--page-muted); }
-.keep__fields { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 1.25rem; margin-bottom: 1.5rem; }
-.field { display: grid; gap: 0.3rem; font-size: var(--step--1); color: var(--page-muted); }
-.field--wide { grid-column: 1 / -1; }
-.field small { font-size: inherit; opacity: 0.8; }
-.field input {
-  font: 400 var(--step-1) / 1.2 var(--serif);
-  color: var(--page-text);
-  background: transparent;
-  border: 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--page-text) 25%, transparent);
-  border-radius: 0;
-  padding: 0.35rem 0 0.45rem;
-  min-height: 2.75rem;
-}
-.field input:focus-visible { outline: none; border-bottom-color: var(--page-text); box-shadow: 0 1px 0 var(--page-text); }
-.field input::placeholder { color: var(--page-muted); opacity: 0.5; }
-.keep__consent {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 0.6rem;
-  align-items: start;
-  margin-bottom: 1.5rem;
-  font-size: var(--step--1);
-  cursor: pointer;
-}
-.keep__consent input { margin: 0.25rem 0 0; accent-color: var(--ink); width: 1.05rem; height: 1.05rem; }
-.keep__fine { margin-top: 1rem; font-size: var(--step--1); color: var(--page-muted); }
-@media (max-width: 46rem) {
-  .keep { grid-template-columns: minmax(0, 1fr); }
-  .keep__preview { max-width: 20rem; justify-self: center; width: 100%; }
-}
 
 .draw__error {
   display: grid;

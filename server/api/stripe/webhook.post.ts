@@ -21,7 +21,7 @@ export default defineEventHandler(async (event) => {
     const session = stripeEvent.data.object
     const orderId = session.client_reference_id ?? session.metadata?.orderId
     if (orderId && session.payment_status === 'paid') {
-      await markPaid(orderId, session.customer_details?.email ?? null)
+      await markPaid(orderId, paidDetails(session))
       // Throwing here returns 500, so Stripe retries later.
       await fulfilOrder(orderId)
     }

@@ -1,5 +1,5 @@
 /**
- * GET /api/checkout/status?session_id=… → { status, token? }
+ * GET /api/checkout/status?session_id=… → { kind, status, token? }
  * The success page polls this. If the webhook has not arrived yet, ask Stripe directly
  * and fulfil from here: whichever comes first does the work, once.
  */
@@ -14,7 +14,7 @@ export default defineEventHandler(async (event) => {
 
   if (order.status === 'pending') {
     const session = await useStripe().checkout.sessions.retrieve(sessionId)
-    if (session.payment_status === 'paid') await markPaid(order.id, session.customer_details?.email ?? null)
+    if (session.payment_status === 'paid') await markPaid(order.id, paidDetails(session))
   }
   order = (await findOrder({ id: order.id }))!
   if (order.status === 'paid') {
@@ -22,6 +22,7 @@ export default defineEventHandler(async (event) => {
     order = (await findOrder({ id: order.id }))!
   }
   return {
+    kind: order.kind,
     status: order.status,
     token: order.status === 'ready' ? order.downloadToken : undefined,
     email: order.email ?? undefined,

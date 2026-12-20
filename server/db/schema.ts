@@ -7,7 +7,12 @@ import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core'
  */
 export const orders = sqliteTable('orders', {
   id: text('id').primaryKey(),
-  status: text('status', { enum: ['pending', 'paid', 'rendering', 'ready', 'expired'] }).notNull(),
+  /**
+   * digital: pending → paid → rendering → ready → expired
+   * physical: pending → paid → rendering → submitted → shipped → expired (or cancelled)
+   */
+  status: text('status', { enum: ['pending', 'paid', 'rendering', 'ready', 'submitted', 'shipped', 'cancelled', 'expired'] }).notNull(),
+  kind: text('kind', { enum: ['digital', 'physical'] }).notNull().default('digital'),
   product: text('product').notNull(),
   amount: integer('amount').notNull(),
   currency: text('currency').notNull(),
@@ -24,8 +29,27 @@ export const orders = sqliteTable('orders', {
   birthTime: text('birth_time'),
   place: text('place'),
 
-  /** When the buyer agreed to immediate delivery and the loss of the withdrawal right. */
-  consentAt: integer('consent_at').notNull(),
+  // Physical orders. The address is cleared on purge; the country stays.
+  frame: text('frame'),
+  shipCountry: text('ship_country'),
+  shippingAmount: integer('shipping_amount'),
+  /** JSON: { name, phone, address }. */
+  shipping: text('shipping'),
+  /** Secret parts of the URLs the print service fetches the file from and calls back on. */
+  assetToken: text('asset_token').unique(),
+  callbackToken: text('callback_token'),
+  podProvider: text('pod_provider'),
+  podOrderId: text('pod_order_id'),
+  podStage: text('pod_stage'),
+  podIssues: text('pod_issues'),
+  carrier: text('carrier'),
+  trackingNumber: text('tracking_number'),
+  trackingUrl: text('tracking_url'),
+  submittedAt: integer('submitted_at'),
+  shippedAt: integer('shipped_at'),
+
+  /** Digital only: when the buyer agreed to immediate delivery and the loss of the withdrawal right. */
+  consentAt: integer('consent_at'),
   createdAt: integer('created_at').notNull(),
   paidAt: integer('paid_at'),
   claimedAt: integer('claimed_at'),

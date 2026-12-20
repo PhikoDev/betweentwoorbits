@@ -28,6 +28,9 @@ export default defineNuxtConfig({
     resendApiKey: '',
     emailFrom: 'between two orbits <hello@example.com>',
     cronSecret: '',
+    adminEmail: '',
+    prodigiApiKey: '',
+    prodigiLive: 'false',
     public: { siteUrl: 'http://localhost:3000' },
   },
   nitro: {

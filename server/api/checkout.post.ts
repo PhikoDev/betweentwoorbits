@@ -6,7 +6,8 @@ import { eq } from 'drizzle-orm'
 import { computeOrbits, isSignId, parseDate, signFromDate } from '~/lib/orbits'
 import { revealCopy } from '~/lib/reveal/copy'
 import { THEMES } from '~/lib/themes'
-import { CURRENCY, PRODUCTS, type ProductId } from '~/config/products'
+import { CURRENCY, FRAME_COLORS, PRODUCTS, SHIP_COUNTRIES, zoneFor, type FrameColor, type ProductId } from '~/config/products'
+import type Stripe from 'stripe'
 import { orders } from '../db/schema'
 
 const clean = (v: unknown, max: number) =>
@@ -22,7 +23,18 @@ export default defineEventHandler(async (event) => {
 
   const product = PRODUCTS[body.product as ProductId]
   if (!product?.available) bad('That product is not available yet.')
-  if (body.consent !== true) bad('Please confirm the immediate download first.')
+  const physical = product.kind === 'physical'
+  // Files: the buyer must agree to immediate delivery (EU withdrawal rules for digital content).
+  if (!physical && body.consent !== true) bad('Please confirm the immediate download first.')
+  let country: string | null = null
+  let frame: FrameColor | null = null
+  if (physical) {
+    country = typeof body.country === 'string' && SHIP_COUNTRIES.includes(body.country) ? body.country : bad('We do not ship to that country yet.')
+    if (product.frameColors) {
+      frame = product.frameColors.includes(body.frame as FrameColor) ? body.frame as FrameColor : bad('Choose a frame colour.')
+    }
+  }
+  const zone = country ? zoneFor(country)! : null
 
   const birthDate = typeof body.date === 'string' ? body.date : bad('date is missing.')
   try { parseDate(birthDate) } catch { bad('date must be a real date as YYYY-MM-DD.') }
@@ -45,12 +57,31 @@ export default defineEventHandler(async (event) => {
   const id = newOrderId()
   const now = Date.now()
   await useDb().insert(orders).values({
-    id, status: 'pending', product: product.id, amount: product.amount, currency: CURRENCY,
+    id, status: 'pending', kind: product.kind, product: product.id, amount: product.amount, currency: CURRENCY,
     sign, birthDate, duration, endDate, theme, name, birthTime, place,
-    consentAt: now, createdAt: now,
+    frame, shipCountry: country, shippingAmount: zone?.amount ?? null,
+    consentAt: physical ? null : now, createdAt: now,
   })
 
   const caption = revealCopy(computeOrbits({ sign, birthDate, duration, endDate: endDate ?? undefined })).caption
+  const itemName = `${product.label}${frame ? `, ${FRAME_COLORS[frame].label.toLowerCase()} frame` : ''}: ${caption}`
+  const shippingParams: Partial<Stripe.Checkout.SessionCreateParams> = zone
+    ? {
+        shipping_address_collection: { allowed_countries: [country as Stripe.Checkout.SessionCreateParams.ShippingAddressCollection.AllowedCountry] },
+        phone_number_collection: { enabled: true },
+        shipping_options: [{
+          shipping_rate_data: {
+            type: 'fixed_amount',
+            display_name: 'Standard shipping',
+            fixed_amount: { amount: zone.amount, currency: CURRENCY },
+            delivery_estimate: {
+              minimum: { unit: 'business_day', value: zone.days[0] },
+              maximum: { unit: 'business_day', value: zone.days[1] },
+            },
+          },
+        }],
+      }
+    : {}
   let session
   try {
     session = await stripe.checkout.sessions.create({
@@ -62,12 +93,13 @@ export default defineEventHandler(async (event) => {
         price_data: {
           currency: CURRENCY,
           unit_amount: product.amount,
-          product_data: { name: `${product.label}: ${caption}`, description: product.summary },
+          product_data: { name: itemName, description: product.summary },
         },
       }],
       success_url: `${siteUrl}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${siteUrl}/draw?d=${birthDate}${duration === 'sinceBirth' ? '&span=life' : ''}`,
       locale: 'auto',
+      ...shippingParams,
     })
   } catch (e) {
     // No checkout, no order: do not keep the birthday.

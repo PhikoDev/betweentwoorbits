@@ -33,13 +33,14 @@ const pages: Record<string, LegalPage> = {
         heading: 'Buying a print file',
         paragraphs: [
           `For an order we store your birthday, the name, time and place you enter for the print, your email address, and the payment details Stripe returns to us. The print files and these drawing details are deleted ${DOWNLOAD_DAYS} days after your files are ready, when the download link expires. We keep the payment record (amount, date, email) as long as Swiss accounting law requires.`,
+          'For a print, we also store the delivery address and phone number Stripe collects, and pass them with the print file to our print partner Prodigi, who prints and ships it. We delete the address, the birthday and the print file 30 days after the print ships.',
           'Checkouts that are started but not paid are deleted after one day.',
         ],
       },
       {
         heading: 'Services we use',
         paragraphs: [
-          'Stripe (payment), Resend (email delivery), [hosting provider, e.g. Vercel] (hosting) and [database provider] (order records). Some of them process data outside Switzerland and the EU under standard contractual clauses.',
+          'Stripe (payment), Prodigi (printing and shipping), Resend (email delivery), [hosting provider, e.g. Vercel] (hosting) and [database provider] (order records). Some of them process data outside Switzerland and the EU under standard contractual clauses.',
           'Fonts are served from our own server. We do not use advertising or tracking cookies.',
         ],
       },
@@ -50,8 +51,12 @@ const pages: Record<string, LegalPage> = {
     title: 'Terms',
     sections: [
       { paragraphs: [`These terms apply to purchases from ${OWNER}.`] },
-      { heading: 'What you buy', paragraphs: ['A print file of your drawing: a PNG image at 300 dpi for 40 × 50 cm and a vector PDF, with the text you enter set under the drawing. Prices are in Swiss francs and include VAT where it applies [check].'] },
-      { heading: 'Delivery', paragraphs: [`After payment, the files are made and offered for download on the page you return to, and the link is emailed to you. The link works for ${DOWNLOAD_DAYS} days.`] },
+      { heading: 'What you buy', paragraphs: ['A print file of your drawing (a PNG image at 300 dpi for 40 × 50 cm and a vector PDF), or a fine art print of it, 40 × 50 cm (16 × 20 in), unframed or framed. The text you enter is set under the drawing. Prices are in Swiss francs and include VAT where it applies [check]. Shipping is shown before you pay.'] },
+      { heading: 'Delivery', paragraphs: [
+        `Files: after payment, the files are made and offered for download on the page you return to, and the link is emailed to you. The link works for ${DOWNLOAD_DAYS} days.`,
+        'Prints: made to order by our print partner and shipped to the address you give at checkout. Delivery times shown are usual times, not guarantees. Orders shipped from outside Switzerland may be subject to import VAT or duties [check and state who pays].',
+      ] },
+      { heading: 'Damaged or faulty prints', paragraphs: [`If your print arrives damaged or faulty, write to ${CONTACT} within 14 days with a photo, and we send a new one.`] },
       { heading: 'Use', paragraphs: ['You may print and share your drawing for personal use, including as a gift. Selling prints or files of it requires our written permission.'] },
       { heading: 'About the drawings', paragraphs: ['Drawings are calculated from the real positions of the planets on your birthday. They are art, not a forecast or advice.'] },
       { heading: 'Withdrawal', paragraphs: ['See the withdrawal page.'] },
@@ -65,6 +70,7 @@ const pages: Record<string, LegalPage> = {
         paragraphs: [
           'If you live in the EU, you normally have 14 days to withdraw from a purchase without giving a reason.',
           'For the print file this right ends when the download is made available: before checkout you ask us to deliver it right away and confirm that you then lose the right of withdrawal.',
+          'Prints are made to your specifications (your birthday, name and text), so the right of withdrawal does not apply to them. Damaged or faulty prints are replaced.',
           `If something is wrong with your file, write to ${CONTACT} and we will make it right.`,
         ],
       },
