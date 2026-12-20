@@ -1,6 +1,6 @@
 import { SIGNS, parseDate } from './signs'
 import { helio, moonLongitude, sunLongitude, utDays } from './ephemeris'
-import type { OrbitGeometry, OrbitInput, Point, Segment } from './types'
+import type { BodyId, OrbitGeometry, OrbitInput, Point, Segment } from './types'
 
 export const DAYS_PER_YEAR = 365.256
 export const DEFAULT_MAX_SEGMENTS = 20_000
@@ -9,6 +9,23 @@ const SUN_CHORD_DAYS = 6
 /** Stylised ring radii for sun/moon mode (angles are real, radii are not). */
 export const RING_OUTER = 1.0
 export const RING_INNER = 0.62
+
+/** Sidereal periods, days. Sun = Earth's year (as seen from Earth). */
+export const PERIOD: Record<BodyId | 'earth', number> = {
+  mercury: 87.969, venus: 224.701, earth: 365.256, mars: 686.98,
+  jupiter: 4332.59, saturn: 10759.22, moon: 27.3217, sun: 365.256,
+}
+
+export const BODY_NAME: Record<BodyId | 'earth', string> = {
+  mercury: 'Mercury', venus: 'Venus', earth: 'Earth', mars: 'Mars',
+  jupiter: 'Jupiter', saturn: 'Saturn', moon: 'Moon', sun: 'Sun',
+}
+
+function names(mode: string, body: BodyId): [string, string] {
+  if (mode === 'day') return ['Earth', BODY_NAME[body]]
+  if (mode === 'night') return ['Sun', BODY_NAME[body]]
+  return ['Sun', 'Moon']
+}
 
 function segmentCount(mode: string, samples: number, step: number): number {
   if (mode !== 'night') return samples
@@ -48,13 +65,17 @@ export function computeOrbits(input: OrbitInput): OrbitGeometry {
   const thinT: number[] = []
   const bold: Segment[] = []
   const boldT: number[] = []
+  const track = { t: [] as number[], a: [] as Point[], b: [] as Point[] }
+  const keep = (t: number, a: Point, b: Point) => { track.t.push(t); track.a.push(a); track.b.push(b) }
 
   if (info.mode === 'day') {
     const body = info.body as 'mercury' | 'venus' | 'mars' | 'jupiter' | 'saturn'
     for (let i = 0; i < n; i++) {
       const t = i * step
-      thin.push([helio('earth', start + t), helio(body, start + t)])
+      const seg: Segment = [helio('earth', start + t), helio(body, start + t)]
+      thin.push(seg)
       thinT.push(t)
+      keep(t, seg[0], seg[1])
     }
   } else if (info.mode === 'night') {
     const body = info.body as 'mercury' | 'venus' | 'mars' | 'jupiter' | 'saturn'
@@ -65,6 +86,7 @@ export function computeOrbits(input: OrbitInput): OrbitGeometry {
       const [ex, ey] = helio('earth', start + t)
       const [px, py] = helio(body, start + t)
       const p: Point = [px - ex, py - ey]
+      keep(t, [-ex, -ey], p)
       if (i % every === 0) {
         thin.push([[-ex, -ey], p])
         thinT.push(t)
@@ -81,8 +103,10 @@ export function computeOrbits(input: OrbitInput): OrbitGeometry {
       const t = i * step
       const ls = sunLongitude(start + t)
       const lm = moonLongitude(start + t)
-      thin.push([[rs * Math.cos(ls), rs * Math.sin(ls)], [rm * Math.cos(lm), rm * Math.sin(lm)]])
+      const seg: Segment = [[rs * Math.cos(ls), rs * Math.sin(ls)], [rm * Math.cos(lm), rm * Math.sin(lm)]]
+      thin.push(seg)
       thinT.push(t)
+      keep(t, seg[0], seg[1])
     }
   }
 
@@ -104,6 +128,9 @@ export function computeOrbits(input: OrbitInput): OrbitGeometry {
     thinT,
     bold,
     boldT,
+    track,
+    names: names(info.mode, info.body),
+    periods: [PERIOD.earth, PERIOD[info.body]],
     first: thin[0]!,
     bounds: { cx: 0, cy: 0, r: maxR * 1.05 },
   }

@@ -15,6 +15,8 @@ export interface Theme {
   firstWidth: number
   firstAlpha: number
   text: string
+  /** Secondary text. */
+  muted: string
 }
 
 export type ThemeId = 'lavender' | 'ink' | 'night'
@@ -37,10 +39,19 @@ const base = {
 }
 
 export const THEMES: Record<ThemeId, Theme> = {
-  lavender: { id: 'lavender', label: 'Lavender', ...base, background: '#faf8ff', line: '#4b3a78', gold: '#c9a24b', text: '#3a2f5c' },
-  ink:      { id: 'ink',      label: 'Ink on cream', ...base, background: '#f7f2e8', line: '#1f1c24', gold: '#b08a3a', text: '#1f1c24' },
-  night:    { id: 'night',    label: 'Gold on night', ...base, thinAlpha: 0.55, background: '#14111f', line: '#d9c79a', gold: '#f0c96a', text: '#e9e1cc' },
+  lavender: { id: 'lavender', label: 'Lavender', ...base, background: '#faf8ff', line: '#4b3a78', gold: '#c9a24b', text: '#3a2f5c', muted: '#6f6596' },
+  ink:      { id: 'ink',      label: 'Ink on cream', ...base, background: '#f7f2e8', line: '#1f1c24', gold: '#b08a3a', text: '#1f1c24', muted: '#6e6759' },
+  night:    { id: 'night',    label: 'Gold on night', ...base, thinAlpha: 0.55, background: '#14111f', line: '#d9c79a', gold: '#f0c96a', text: '#e9e1cc', muted: '#9a90b8' },
 }
+
+/**
+ * Canvas font stacks. The web page loads the families via @fontsource ("… Variable").
+ * The server registers the same woff2 files; italic gets its own family name there, because
+ * @napi-rs/canvas lets the last file registered under a family win. Browsers skip that name.
+ */
+export const FONT_DISPLAY = '"Bodoni Moda Variable", "Bodoni 72", Didot, serif'
+export const FONT_DISPLAY_ITALIC = '"Bodoni Moda Italic", "Bodoni Moda Variable", "Bodoni 72", Didot, serif'
+export const FONT_UI = '"Hanken Grotesk Variable", "Helvetica Neue", Arial, sans-serif'
 
 export const DEFAULT_THEME: ThemeId = 'lavender'
 

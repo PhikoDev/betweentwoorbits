@@ -1,6 +1,6 @@
 /**
  * pnpm render <sign|all> <YYYY-MM-DD> [--since-birth] [--today YYYY-MM-DD]
- *              [--format png|svg|mp4] [--size 900] [--theme lavender|ink|night] [--out dir]
+ *              [--format png|svg|mp4] [--size 900 | 1080x1920] [--name Phil] [--theme lavender|ink|night] [--out dir]
  * A date alone (pnpm render 1992-06-14) renders that birthday's own sign.
  */
 import { mkdirSync, writeFileSync } from 'node:fs'
@@ -10,10 +10,11 @@ import { SIGN_IDS, computeOrbits, isSignId, signFromDate, type SignId } from '..
 import { THEMES, type ThemeId } from '../lib/themes'
 import { toSVG } from '../lib/render/svg'
 import { drawFrame, type Ctx2D } from '../lib/render/canvas'
+import { renderRevealMp4 } from '../lib/video/mp4'
 
 function usage(msg?: string): never {
   if (msg) console.error(`error: ${msg}\n`)
-  console.error('usage: pnpm render <sign|all> <YYYY-MM-DD> [--since-birth] [--today YYYY-MM-DD] [--format png|svg|mp4] [--size N] [--theme lavender|ink|night] [--out dir]')
+  console.error('usage: pnpm render <sign|all> <YYYY-MM-DD> [--since-birth] [--today YYYY-MM-DD] [--format png|svg|mp4] [--size N | WxH] [--name Phil] [--theme lavender|ink|night] [--out dir]')
   process.exit(1)
 }
 
@@ -36,14 +37,16 @@ if (!date) usage('missing date')
 
 const todayIso = new Date().toISOString().slice(0, 10)
 const format = (flags.format as string) ?? 'png'
-const size = Number(flags.size ?? 900)
+const sizeArg = String(flags.size ?? (format === 'mp4' ? '1080x1920' : '900'))
+const [vw, vh] = sizeArg.split('x').map(Number) as [number, number | undefined]
+const size = vw
+const name = typeof flags.name === 'string' ? flags.name : undefined
 const themeId = (flags.theme as ThemeId) ?? 'lavender'
 const outDir = (flags.out as string) ?? 'out'
 const sinceBirth = flags['since-birth'] === true
 const today = (flags.today as string) ?? todayIso
 
 if (!['png', 'svg', 'mp4'].includes(format)) usage(`unknown format "${format}"`)
-if (format === 'mp4') usage('mp4 is not built yet (comes with the share video, build step 2)')
 if (!THEMES[themeId]) usage(`unknown theme "${themeId}"`)
 if (!Number.isFinite(size) || size < 100) usage('bad --size')
 
@@ -67,9 +70,12 @@ for (const sign of signs!) {
     duration: sinceBirth ? 'sinceBirth' : 'cycle',
     endDate: sinceBirth ? today : undefined,
   })
-  const name = `${sign}_${geom.body}_${geom.mode}_${date}${sinceBirth ? '_since-birth' : ''}.${format}`
-  const file = join(outDir, name)
-  if (format === 'svg') {
+  const fileName = `${sign}_${geom.body}_${geom.mode}_${date}${sinceBirth ? '_since-birth' : ''}.${format}`
+  const file = join(outDir, fileName)
+  if (format === 'mp4') {
+    const height = vh ?? vw
+    writeFileSync(file, await renderRevealMp4({ geom, theme, name, sinceBirth, width: vw, height }))
+  } else if (format === 'svg') {
     writeFileSync(file, toSVG(geom, { size, theme }))
   } else {
     const canvas = createCanvas(size, size)

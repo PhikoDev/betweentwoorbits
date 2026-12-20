@@ -1,0 +1,105 @@
+/*
+ * betweentwoorbits: light, airy, fine line. The drawing is the only ornament.
+ * Gold is used for "your line" and nothing else.
+ */
+:root {
+  --sky: #faf8ff;
+  --mist: #efeafa;
+  --ink: #4b3a78;
+  --text: #3a2f5c;
+  --dusk: #6f6596; /* secondary text: 5.2:1 on --sky */
+  --hair: rgba(75, 58, 120, 0.22);
+  --gold: #c9a24b;
+
+  --serif: "Bodoni Moda Variable", "Bodoni 72", Didot, serif;
+  --sans: "Hanken Grotesk Variable", "Helvetica Neue", Arial, sans-serif;
+
+  /* Scale on a 1.25 ratio from a 17px base. */
+  --step--1: 0.8rem;
+  --step-0: 1rem;
+  --step-1: 1.25rem;
+  --step-2: 1.5625rem;
+  --step-3: 1.953rem;
+  --step-4: clamp(2.2rem, 4.6vw, 3.6rem);
+
+  --measure: 34rem;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  font-size: 106.25%; /* 17px */
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--sky);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: var(--step-0);
+  line-height: 1.55;
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3 {
+  font-family: var(--serif);
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  margin: 0;
+  text-wrap: balance;
+}
+
+p { margin: 0; text-wrap: pretty; }
+
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+a:hover { text-decoration-color: var(--gold); }
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Buttons: one filled, the rest drawn in a single hairline. */
+.btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  min-height: 2.75rem;
+  padding: 0 1.4rem;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: 500 var(--step-0) / 1 var(--sans);
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+.btn:hover { background: var(--mist); }
+.btn--solid { background: var(--ink); color: var(--sky); }
+.btn--solid:hover { background: var(--text); }
+.btn--quiet { border-color: transparent; padding: 0 0.8rem; }
+.btn--quiet:hover { background: transparent; text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 0.3em; }
+.btn:disabled { opacity: 0.55; cursor: progress; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}

@@ -62,6 +62,16 @@ export interface OrbitGeometry {
   /** Bold path segments (night mode), in time order. */
   bold: Segment[]
   boldT: number[]
+  /**
+   * The two moving bodies, sampled every step (same frame as the drawing).
+   * day: a = Earth, b = planet. night: a = Sun, b = planet (Earth at the centre).
+   * sunmoon: a = Sun ring, b = Moon ring.
+   */
+  track: { t: number[]; a: Point[]; b: Point[] }
+  /** Display names for track.a / track.b. */
+  names: [string, string]
+  /** Sidereal periods in days for track.a / track.b (orbit outlines and tones). */
+  periods: [number, number]
   /** "Your line": the birthday segment. Drawn last, in gold. */
   first: Segment
   bounds: Bounds

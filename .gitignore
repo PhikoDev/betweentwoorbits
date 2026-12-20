@@ -3,3 +3,4 @@ out
 .nuxt
 .output
 .env
+.playwright-mcp
