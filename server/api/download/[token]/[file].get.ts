@@ -8,6 +8,6 @@ export default defineEventHandler(async (event) => {
   setHeader(event, 'content-type', ORDER_FILES[file].type)
   setHeader(event, 'content-length', data.length)
   setHeader(event, 'cache-control', 'private, no-store')
-  setHeader(event, 'content-disposition', `attachment; filename="betweentwoorbits-${order.sign}-${order.birthDate}.${file}"`)
+  setHeader(event, 'content-disposition', `attachment; filename="betweentwoorbits-${order.sign}-${order.birthDate}${order.sign2 ? `-${order.sign2}-${order.birthDate2}` : ''}.${file}"`)
   return data
 })

@@ -21,8 +21,12 @@ useHead({ title: 'How it works: between two orbits' })
       <h2>Your line</h2>
       <p>The gold line is the first one: the line between the two on the day you were born. The shape of each planet’s drawing is a family shared by everyone with that planet, and it slowly turns over the years. Where it starts, and which line is gold, comes from your birthday.</p>
 
+      <h2>Two birthdays</h2>
+      <p>Add a second birthday and the drawing joins two people’s ruling planets. Each planet starts where it stood on its own person’s birthday, and both move on together, seen from the Sun, for as long as the slower of the two takes to come round. The gold line joins the two planets as they stood on your two birthdays. If one of you is a Cancer or a Leo, the Moon or the Sun sits on a ring at its real direction on that day.</p>
+      <p>Two people with the same planet and birthdays close together get a drawing that is close to a plain ring, because the two planets nearly keep pace. A couple drawing always shows one full cycle.</p>
+
       <h2>What we keep</h2>
-      <p>The drawing is calculated in your browser; watching it stores nothing. If you download the video, your birthday and name are sent to make the file and are not stored. If you buy a print file, we keep your birthday and print text until your download link expires after 30 days, then delete them with the files. <NuxtLink to="/legal/privacy">Privacy details</NuxtLink>.</p>
+      <p>The drawing is calculated in your browser; watching it stores nothing. If you download the video, your birthday and name are sent to make the file and are not stored. If you buy a print file, we keep your birthday (or both birthdays) and print text until your download link expires after 30 days, then delete them with the files. <NuxtLink to="/legal/privacy">Privacy details</NuxtLink>.</p>
 
       <NuxtLink to="/" class="btn btn--solid how__cta">Draw my sky</NuxtLink>
     </main>

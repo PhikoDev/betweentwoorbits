@@ -66,16 +66,18 @@ export async function markPaid(orderId: string, d: { email: string | null; shipp
     .where(and(eq(orders.id, orderId), eq(orders.status, 'pending')))
 }
 
-function geometryFor(o: Order) {
+export function geometryFor(o: Order) {
   return computeOrbits({
     sign: o.sign as SignId,
     birthDate: o.birthDate!,
     duration: o.duration === 'sinceBirth' ? 'sinceBirth' : 'cycle',
     endDate: o.endDate ?? undefined,
+    partner: o.birthDate2 ? { birthDate: o.birthDate2, sign: (o.sign2 ?? undefined) as SignId | undefined } : undefined,
   })
 }
 
-const printText = (o: Order) => ({ name: o.name ?? undefined, time: o.birthTime ?? undefined, place: o.place ?? undefined })
+const printText = (o: Order) => ({ name: o.name ?? undefined, name2: o.name2 ?? undefined, time: o.birthTime ?? undefined, place: o.place ?? undefined })
+const captionOf = (o: Order) => revealCopy(geometryFor(o), o.name ?? undefined, o.name2 ?? undefined).caption
 const themeOf = (o: Order) => THEMES[(o.theme as ThemeId) ?? 'lavender'] ?? THEMES.lavender
 
 /**
@@ -119,7 +121,7 @@ async function prepareDownload(o: Order): Promise<Order['status']> {
   if (o.email) {
     const { public: { siteUrl } } = useRuntimeConfig()
     try {
-      await sendMail(downloadMail(o.email, `${siteUrl}/download/${downloadToken}`, revealCopy(geom, o.name ?? undefined).caption, DOWNLOAD_DAYS))
+      await sendMail(downloadMail(o.email, `${siteUrl}/download/${downloadToken}`, captionOf(o), DOWNLOAD_DAYS))
       await db.update(orders).set({ emailedAt: Date.now() }).where(eq(orders.id, o.id))
     } catch (e) {
       // The files are ready and the success page links to them; a failed mail must not undo that.
@@ -167,7 +169,7 @@ async function submitPrint(o: Order): Promise<Order['status']> {
   if (o.email) {
     const what = frame ? `${product.label} in ${FRAME_COLORS[frame].label.toLowerCase()}` : product.label
     const zone = zoneFor(o.shipCountry ?? '')
-    await sendMail(printOrderedMail(o.email, what, revealCopy(geom, o.name ?? undefined).caption, zone?.days ?? [5, 12]))
+    await sendMail(printOrderedMail(o.email, what, captionOf(o), zone?.days ?? [5, 12]))
       .then(() => db.update(orders).set({ emailedAt: Date.now() }).where(eq(orders.id, o.id)))
       .catch((e) => console.error(`[orders] mail for ${o.id} failed`, e))
   }
@@ -197,7 +199,7 @@ export async function refreshPrintOrder(o: Order): Promise<void> {
     .where(and(eq(orders.id, o.id), isNull(orders.shippedAt)))
     .returning()
   if (first?.email) {
-    const caption = revealCopy(geometryFor(first), first.name ?? undefined).caption
+    const caption = captionOf(first)
     await sendMail(printShippedMail(first.email, caption, { url: shipped.trackingUrl, number: shipped.trackingNumber, carrier: shipped.carrier }))
       .catch((e) => console.error(`[orders] shipped mail for ${o.id} failed`, e))
   }
@@ -247,6 +249,7 @@ export async function purgeOrders(now = Date.now()): Promise<{ abandoned: number
       .set({
         status: 'expired', purgedAt: now,
         birthDate: null, endDate: null, name: null, birthTime: null, place: null,
+        birthDate2: null, sign2: null, name2: null,
         shipping: null, downloadToken: null, assetToken: null, callbackToken: null,
       })
       .where(inArray(orders.id, due.map((d) => d.id)))

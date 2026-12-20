@@ -32,6 +32,7 @@ export interface VideoOptions {
   geom: OrbitGeometry
   theme: Theme
   name?: string
+  name2?: string
   sinceBirth?: boolean
   width?: number
   height?: number
@@ -58,6 +59,7 @@ export async function renderRevealMp4(o: VideoOptions): Promise<Buffer> {
     fontPx: Math.round(Math.min(width, height * 0.75) / 24),
     theme: o.theme,
     name: o.name,
+    name2: o.name2,
     sinceBirth: o.sinceBirth,
     drawSeconds: o.drawSeconds ?? 16,
     wordmark: true,

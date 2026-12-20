@@ -109,7 +109,7 @@ const signs = SIGN_IDS.map((id) => {
       <section class="again" aria-labelledby="again-title">
         <h2 id="again-title">Draw the sky you were born under</h2>
         <BirthdayForm id-prefix="again" />
-        <p class="again__note">Free to watch and share. Your birthday is used to draw, not stored.</p>
+        <p class="again__note">Free to watch and share. Add a second birthday to draw two planets together. Birthdays are used to draw, not stored.</p>
       </section>
     </main>
 

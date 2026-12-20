@@ -54,6 +54,8 @@ export interface SceneOptions {
   createLayer: (w: number, h: number) => Layer
   theme?: Theme
   name?: string
+  /** Couples: the second person's name. */
+  name2?: string
   /** Length of the drawing phase. SPEC: 15–20 s. */
   drawSeconds?: number
   /** sinceBirth drawings end on "today". */
@@ -127,7 +129,7 @@ export function createScene(opts: SceneOptions): Scene {
   const { geom, width: W, height: H, fontPx: em } = opts
   const theme = opts.theme ?? THEMES.lavender
   const D = opts.drawSeconds ?? 18
-  const copy = revealCopy(geom, opts.name)
+  const copy = revealCopy(geom, opts.name, opts.name2)
   const T_END = T_DRAW + D
   const duration = T_END + END_DUR
 
@@ -158,7 +160,7 @@ export function createScene(opts: SceneOptions): Scene {
   const every = spanYears <= 16 ? 1 : spanYears <= 40 ? 5 : 10
   const milestones = birthdaysWithin(geom.birthDate, geom.spanDays)
     .filter(({ n }) => n % every === 0)
-    .map(({ n, day }) => ({ t: timeOfDay(day), text: `your ${ordinal(n)} birthday` }))
+    .map(({ n, day }) => ({ t: timeOfDay(day), text: `your ${ordinal(n)} birthday${geom.couple ? 's' : ''}` }))
   if (opts.sinceBirth) milestones.push({ t: T_END - 0.2, text: 'today' })
 
   // Sound cues: each Earth year and each orbit of the other body.
@@ -351,11 +353,16 @@ export function createScene(opts: SceneOptions): Scene {
     typed(ctx, t, 1 - ramp(t, T_DRAW - 0.2, T_DRAW + 0.5))
     if (t >= T_DRAW) {
       const d = Math.max(0, day)
-      const counter = geom.mode === 'sunmoon'
-        ? `Month ${Math.min(12, Math.floor(d / 30.44) + 1)} of 12`
-        : `Year ${Math.min(Math.ceil(spanYears - 0.01), Math.floor(d / 365.256) + 1)} of ${Math.ceil(spanYears - 0.01)}`
+      const years = Math.ceil(spanYears - 0.01)
+      const year = Math.min(years, Math.floor(d / 365.256) + 1)
+      // Couples count from two birthdays, so the headline is the year, not a calendar date.
+      const [headline, counter] = geom.couple
+        ? [`Year ${year} of ${years}`, 'counted from each birthday']
+        : geom.mode === 'sunmoon'
+          ? [monthYearAt(geom.birthDate, d), `Month ${Math.min(12, Math.floor(d / 30.44) + 1)} of 12`]
+          : [monthYearAt(geom.birthDate, d), `Year ${year} of ${years}`]
       textBlock(ctx, [
-        { text: monthYearAt(geom.birthDate, d), font: `400 ${em * 1.5}px ${FONT_DISPLAY}`, color: theme.text, size: em * 1.5 },
+        { text: headline, font: `400 ${em * 1.5}px ${FONT_DISPLAY}`, color: theme.text, size: em * 1.5 },
         { text: counter, font: `400 ${em * 0.8}px ${FONT_UI}`, color: theme.muted, size: em * 0.8 },
       ], topBand, ramp(t, T_DRAW + 0.3, T_DRAW + 1.0) * (1 - ramp(t, T_END + 0.4, T_END + 1.2)))
     }
@@ -377,7 +384,9 @@ export function createScene(opts: SceneOptions): Scene {
       const sigSize = em * 1.45 * Math.min(1, (W * 0.88) / ctx.measureText(copy.signature).width)
       textBlock(ctx, [{ text: copy.signature, font: italic(sigSize), color: theme.text, size: sigSize }],
         { y: bottomBand.y, h: bottomBand.h * 0.72 }, 1, smooth((t - T_END - 1.0) / 2.0))
-      textBlock(ctx, [{ text: copy.caption, font: `400 ${em * 0.8}px ${FONT_UI}`, color: theme.muted, size: em * 0.8 }],
+      ctx.font = `400 ${em * 0.8}px ${FONT_UI}`
+      const capSize = em * 0.8 * Math.min(1, (W * 0.88) / ctx.measureText(copy.caption).width)
+      textBlock(ctx, [{ text: copy.caption, font: `400 ${capSize}px ${FONT_UI}`, color: theme.muted, size: capSize }],
         { y: bottomBand.y + bottomBand.h * 0.5, h: bottomBand.h * 0.4 }, ramp(t, T_END + 2.2, T_END + 3.0))
     }
 

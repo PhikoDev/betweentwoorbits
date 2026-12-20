@@ -40,7 +40,15 @@ export default defineEventHandler(async (event) => {
   try { parseDate(birthDate) } catch { bad('date must be a real date as YYYY-MM-DD.') }
   if (birthDate < '1900-01-01') bad('Birthdays from 1900 onwards can be drawn.')
   const sign = typeof body.sign === 'string' && isSignId(body.sign) ? body.sign : signFromDate(birthDate)
-  const duration = body.duration === 'sinceBirth' ? 'sinceBirth' : 'cycle'
+  // Couples: a second birthday. Since-birth needs one shared start, so couples draw one cycle.
+  let birthDate2: string | null = null
+  if (body.date2 !== undefined && body.date2 !== null && body.date2 !== '') {
+    birthDate2 = typeof body.date2 === 'string' ? body.date2 : bad('date2 must be a date.')
+    try { parseDate(birthDate2) } catch { bad('date2 must be a real date as YYYY-MM-DD.') }
+    if (birthDate2 < '1900-01-01') bad('Birthdays from 1900 onwards can be drawn.')
+  }
+  const sign2 = birthDate2 ? signFromDate(birthDate2) : null
+  const duration = !birthDate2 && body.duration === 'sinceBirth' ? 'sinceBirth' : 'cycle'
   let endDate: string | null = null
   if (duration === 'sinceBirth') {
     endDate = typeof body.today === 'string' ? body.today : new Date().toISOString().slice(0, 10)
@@ -49,6 +57,7 @@ export default defineEventHandler(async (event) => {
   }
   const theme = typeof body.theme === 'string' && body.theme in THEMES ? body.theme : 'lavender'
   const name = clean(body.name, 40)
+  const name2 = birthDate2 ? clean(body.name2, 40) : null
   const birthTime = clean(body.time, 20)
   const place = clean(body.place, 60)
 
@@ -59,11 +68,13 @@ export default defineEventHandler(async (event) => {
   await useDb().insert(orders).values({
     id, status: 'pending', kind: product.kind, product: product.id, amount: product.amount, currency: CURRENCY,
     sign, birthDate, duration, endDate, theme, name, birthTime, place,
+    sign2, birthDate2, name2,
     frame, shipCountry: country, shippingAmount: zone?.amount ?? null,
     consentAt: physical ? null : now, createdAt: now,
   })
 
-  const caption = revealCopy(computeOrbits({ sign, birthDate, duration, endDate: endDate ?? undefined })).caption
+  const partner = birthDate2 ? { birthDate: birthDate2 } : undefined
+  const caption = revealCopy(computeOrbits({ sign, birthDate, duration, endDate: endDate ?? undefined, partner })).caption
   const itemName = `${product.label}${frame ? `, ${FRAME_COLORS[frame].label.toLowerCase()} frame` : ''}: ${caption}`
   const shippingParams: Partial<Stripe.Checkout.SessionCreateParams> = zone
     ? {
@@ -97,7 +108,7 @@ export default defineEventHandler(async (event) => {
         },
       }],
       success_url: `${siteUrl}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${siteUrl}/draw?d=${birthDate}${duration === 'sinceBirth' ? '&span=life' : ''}`,
+      cancel_url: `${siteUrl}/draw?d=${birthDate}${birthDate2 ? `&d2=${birthDate2}` : ''}${duration === 'sinceBirth' ? '&span=life' : ''}`,
       locale: 'auto',
       ...shippingParams,
     })

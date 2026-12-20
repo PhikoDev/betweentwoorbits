@@ -52,10 +52,20 @@ export function birthdaysWithin(birthIso: string, spanDays: number): { n: number
   return out
 }
 
-/** Who drew it: "Venus and Earth", "the Sun and the Moon". */
+/** A body's name inside a sentence: "Venus", "the Sun". */
+const inSentence = (name: string) => (name === 'Sun' || name === 'Moon' ? `the ${name}` : name)
+
+/** Who drew it: "Venus and Earth", "the Sun and the Moon", for couples "Venus and Mars". */
 export function pairName(g: OrbitGeometry): string {
+  if (g.mode === 'couple') return `${inSentence(g.names[0])} and ${inSentence(g.names[1])}`
   if (g.mode === 'sunmoon') return 'the Sun and the Moon'
   return `${g.names[1]} and Earth`
+}
+
+/** "Phil and Anna", "Phil", or undefined. */
+export function bothNames(a?: string, b?: string): string | undefined {
+  const names = [a?.trim(), b?.trim()].filter(Boolean)
+  return names.length ? names.join(' and ') : undefined
 }
 
 function capital(s: string): string {
@@ -77,7 +87,8 @@ export interface RevealCopy {
   labels: [string, string]
 }
 
-export function revealCopy(g: OrbitGeometry, name?: string): RevealCopy {
+export function revealCopy(g: OrbitGeometry, name?: string, name2?: string): RevealCopy {
+  if (g.couple) return coupleCopy(g, name, name2)
   const who = name?.trim()
   const date = longDate(g.birthDate)
   const greet = who ? `${who}, this` : 'This'
@@ -91,5 +102,23 @@ export function revealCopy(g: OrbitGeometry, name?: string): RevealCopy {
     signature: `Drawn by ${pairName(g)}, for ${who || 'you'}.`,
     caption: `${capital(pairName(g))}, ${yearsLabel(g)}, from ${date}`,
     labels: g.names,
+  }
+}
+
+function coupleCopy(g: OrbitGeometry, name?: string, name2?: string): RevealCopy {
+  const { a, b } = g.couple!
+  const who = bothNames(name, name2)
+  const dates = `${longDate(a.birthDate)} and ${longDate(b.birthDate)}`
+  const greet = who ? `${who}, this` : 'This'
+  const where = g.names[0] === g.names[1]
+    ? `is where ${inSentence(g.names[0])} stood on each of your birthdays.`
+    : `is where ${pairName(g)} stood on the days you were born.`
+  const label = (planet: string, person?: string) => (person?.trim() ? `${planet}, ${person.trim()}` : planet)
+  return {
+    prelude: `${dates}. ${greet} ${where}`,
+    yourLine: 'Your line, from one birthday to the other.',
+    signature: `Drawn by ${pairName(g)}, for ${who ?? 'you two'}.`,
+    caption: `${capital(pairName(g))}, ${yearsLabel(g)}, from ${dates}`,
+    labels: [label(g.names[0], name), label(g.names[1], name2)],
   }
 }

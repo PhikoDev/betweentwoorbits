@@ -8,8 +8,11 @@ export type SignId =
 
 export type BodyId = 'mercury' | 'venus' | 'mars' | 'jupiter' | 'saturn' | 'sun' | 'moon'
 
-/** day = heliocentric chords, night = geocentric loops, sunmoon = two stylised rings. */
-export type DrawMode = 'day' | 'night' | 'sunmoon'
+/**
+ * day = heliocentric chords, night = geocentric loops, sunmoon = two stylised rings,
+ * couple = two people's planets joined, each from its owner's birthday.
+ */
+export type DrawMode = 'day' | 'night' | 'sunmoon' | 'couple'
 
 export type Duration = 'cycle' | 'sinceBirth'
 
@@ -37,6 +40,14 @@ export interface OrbitInput {
   endDate?: string
   /** Hard cap on thin + bold segments; the step is raised to fit. Default 20 000. */
   maxSegments?: number
+  /** Couples: the second person. Their planet starts from their own birthday. Cycle only. */
+  partner?: { birthDate: string; sign?: SignId }
+}
+
+export interface Person {
+  sign: SignId
+  body: BodyId
+  birthDate: string
 }
 
 export interface Bounds {
@@ -72,6 +83,8 @@ export interface OrbitGeometry {
   names: [string, string]
   /** Sidereal periods in days for track.a / track.b (orbit outlines and tones). */
   periods: [number, number]
+  /** Couples: both people (sign, body and birthDate above repeat person a). */
+  couple?: { a: Person; b: Person }
   /** "Your line": the birthday segment. Drawn last, in gold. */
   first: Segment
   bounds: Bounds

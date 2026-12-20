@@ -16,9 +16,14 @@ useHead({ title: 'Your sky, drawn', meta: [{ name: 'robots', content: 'noindex' 
 
 const route = useRoute()
 const storedName = useRevealName()
+const storedName2 = useRevealName2()
 const date = computed(() => String(route.query.d ?? ''))
+/** Couples: the second birthday. */
+const date2 = computed(() => (typeof route.query.d2 === 'string' && route.query.d2 ? route.query.d2 : ''))
+const isCouple = computed(() => Boolean(date2.value))
 // A name in the URL only comes from a link someone chose to share with their name.
 const name = computed(() => (typeof route.query.n === 'string' ? route.query.n.slice(0, 40) : storedName.value) || '')
+const name2 = computed(() => (typeof route.query.n2 === 'string' ? route.query.n2.slice(0, 40) : storedName2.value) || '')
 const error = ref<string | null>(null)
 
 const span = ref<'cycle' | 'sinceBirth'>(route.query.span === 'life' ? 'sinceBirth' : 'cycle')
@@ -49,8 +54,9 @@ function buildGeometry() {
   geom = computeOrbits({
     sign: sign.value!,
     birthDate: date.value,
-    duration: span.value,
-    endDate: span.value === 'sinceBirth' ? todayIso() : undefined,
+    duration: isCouple.value ? 'cycle' : span.value,
+    endDate: !isCouple.value && span.value === 'sinceBirth' ? todayIso() : undefined,
+    partner: isCouple.value ? { birthDate: date2.value } : undefined,
   })
 }
 
@@ -69,7 +75,8 @@ function buildScene() {
     insetTop: 3.25 * 17 * dpr,
     theme: theme.value,
     name: name.value,
-    sinceBirth: span.value === 'sinceBirth',
+    name2: name2.value,
+    sinceBirth: !isCouple.value && span.value === 'sinceBirth',
     createLayer: (w, h) => {
       const layer = document.createElement('canvas')
       layer.width = w
@@ -164,7 +171,7 @@ watch(span, () => {
 watch(themeId, () => rebuild(false))
 
 onMounted(async () => {
-  error.value = birthdayError(date.value)
+  error.value = birthdayError(date.value) ?? (isCouple.value ? birthdayError(date2.value) : null)
   if (error.value) return
   reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   // Canvas text needs the web fonts loaded before the first frame.
@@ -195,7 +202,9 @@ onBeforeUnmount(() => {
 
 // ---- After the drawing: share and download ----
 
-const fileBase = computed(() => `betweentwoorbits-${sign.value}-${date.value}${span.value === 'sinceBirth' ? '-since-birth' : ''}`)
+const fileBase = computed(() => isCouple.value
+  ? `betweentwoorbits-${date.value}-and-${date2.value}`
+  : `betweentwoorbits-${sign.value}-${date.value}${span.value === 'sinceBirth' ? '-since-birth' : ''}`)
 const videoState = ref<'idle' | 'working' | 'error'>('idle')
 const videoError = ref('')
 
@@ -208,7 +217,9 @@ async function downloadVideo() {
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
         date: date.value,
+        date2: date2.value || undefined,
         name: name.value || undefined,
+        name2: name2.value || undefined,
         duration: span.value,
         today: todayIso(),
         theme: themeId.value,
@@ -264,8 +275,10 @@ async function copyLink() {
   const url = new URL(window.location.href)
   url.search = ''
   url.searchParams.set('d', date.value)
-  if (span.value === 'sinceBirth') url.searchParams.set('span', 'life')
+  if (isCouple.value) url.searchParams.set('d2', date2.value)
+  else if (span.value === 'sinceBirth') url.searchParams.set('span', 'life')
   if (withName.value && name.value) url.searchParams.set('n', name.value)
+  if (withName.value && isCouple.value && name2.value) url.searchParams.set('n2', name2.value)
   await navigator.clipboard.writeText(url.toString())
   copied.value = true
   setTimeout(() => { copied.value = false }, 2500)
@@ -277,7 +290,13 @@ const themeOptions = Object.values(THEMES)
 const endDate = ref<string | undefined>()
 watch(span, () => { endDate.value = span.value === 'sinceBirth' ? todayIso() : undefined }, { immediate: true })
 
-const summary = computed(() => sign.value ? `${signName(sign.value)}, ${longDate(date.value)}` : '')
+const summary = computed(() => {
+  if (!sign.value) return ''
+  if (isCouple.value && !birthdayError(date2.value)) {
+    return `${signName(sign.value)} and ${signName(signFromDate(date2.value))}, ${longDate(date.value)} and ${longDate(date2.value)}`
+  }
+  return `${signName(sign.value)}, ${longDate(date.value)}`
+})
 </script>
 
 <template>
@@ -285,7 +304,7 @@ const summary = computed(() => sign.value ? `${signName(sign.value)}, ${longDate
     <template v-if="error">
       <SiteHeader />
       <main class="draw__error">
-        <h1>Your sky needs a birthday</h1>
+        <h1>{{ isCouple ? 'Your sky needs two birthdays' : 'Your sky needs a birthday' }}</h1>
         <p>{{ error }}</p>
         <BirthdayForm id-prefix="retry" />
       </main>
@@ -320,7 +339,7 @@ const summary = computed(() => sign.value ? `${signName(sign.value)}, ${longDate
           <p v-if="videoState === 'error'" class="draw__note draw__note--error" role="alert">{{ videoError }}</p>
 
           <div class="draw__options">
-            <fieldset class="seg">
+            <fieldset v-if="!isCouple" class="seg">
               <legend class="visually-hidden">How long to draw</legend>
               <label><input v-model="span" type="radio" value="cycle"> One full cycle</label>
               <label><input v-model="span" type="radio" value="sinceBirth"> Since you were born</label>
@@ -335,7 +354,7 @@ const summary = computed(() => sign.value ? `${signName(sign.value)}, ${longDate
             </fieldset>
             <div class="share">
               <button class="btn btn--quiet" type="button" @click="copyLink">{{ copied ? 'Link copied' : 'Copy link' }}</button>
-              <label v-if="name"><input v-model="withName" type="checkbox"> Include my name</label>
+              <label v-if="name || name2"><input v-model="withName" type="checkbox"> {{ isCouple ? 'Include our names' : 'Include my name' }}</label>
             </div>
           </div>
           <p class="draw__summary">{{ summary }}</p>
@@ -343,7 +362,8 @@ const summary = computed(() => sign.value ? `${signName(sign.value)}, ${longDate
 
         <MakeItReal
           v-if="phase === 'done' && sign"
-          :sign="sign" :date="date" :duration="span" :end-date="endDate" :theme="themeId" :name="name"
+          :sign="sign" :date="date" :duration="isCouple ? 'cycle' : span" :end-date="isCouple ? undefined : endDate"
+          :theme="themeId" :name="name" :date2="date2 || undefined" :name2="name2"
         />
       </main>
     </template>

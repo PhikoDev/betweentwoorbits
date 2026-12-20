@@ -1,7 +1,10 @@
-/** Products, prices and shipping (SPEC §9). Amounts in the smallest currency unit (Rappen). */
+/**
+ * Products, prices and shipping (SPEC §9). Amounts in the smallest currency unit (Rappen).
+ * Couples buy the same products at the same prices: a couple is a second birthday.
+ */
 export const CURRENCY = 'chf'
 
-export type ProductId = 'digital' | 'print' | 'framed' | 'couple'
+export type ProductId = 'digital' | 'print' | 'framed'
 export type FrameColor = 'black' | 'white' | 'natural'
 
 export interface PodSpec {
@@ -55,7 +58,6 @@ export const PRODUCTS: Record<ProductId, Product> = {
     pod: { sku: 'GLOBAL-CFPM-16X20', pixels: [4800, 6000] },
     frameColors: ['black', 'white', 'natural'],
   },
-  couple: { id: 'couple', label: 'Couple print file', summary: 'Two birthdays, two planets, one drawing.', amount: 2900, available: false, kind: 'digital' },
 }
 
 export const FRAME_COLORS: Record<FrameColor, { label: string; hex: string }> = {

@@ -14,7 +14,11 @@ const props = defineProps<{
   endDate?: string
   theme: ThemeId
   name?: string
+  /** Couples: the second birthday and name. */
+  date2?: string
+  name2?: string
 }>()
+const couple = computed(() => Boolean(props.date2))
 
 const choices = (['digital', 'print', 'framed'] as ProductId[]).map((id) => PRODUCTS[id]).filter((p) => p.available)
 const productId = ref<ProductId>('framed')
@@ -23,6 +27,7 @@ const physical = computed(() => product.value.kind === 'physical')
 
 const frame = ref<FrameColor>('black')
 const printName = ref(props.name ?? '')
+const printName2 = ref(props.name2 ?? '')
 const printTime = ref('')
 const printPlace = ref('')
 const consent = ref(false)
@@ -73,7 +78,8 @@ async function buy() {
         frame: productId.value === 'framed' ? frame.value : undefined,
         country: physical.value ? country.value : undefined,
         date: props.date, duration: props.duration, today: props.endDate, theme: props.theme,
-        name: printName.value, time: printTime.value, place: printPlace.value,
+        date2: props.date2, name2: couple.value ? printName2.value : undefined,
+        name: printName.value, time: couple.value ? undefined : printTime.value, place: printPlace.value,
       }),
     })
     const data = await res.json().catch(() => null)
@@ -91,7 +97,8 @@ async function buy() {
     <div class="keep__preview">
       <ProductPreview
         :sign="sign" :date="date" :duration="duration" :end-date="endDate" :theme="theme"
-        :name="printName" :time="printTime" :place="printPlace"
+        :name="printName" :time="couple ? undefined : printTime" :place="printPlace"
+        :date2="date2" :name2="printName2"
         :view="view" :frame="FRAME_COLORS[frame].hex" :label="previewLabel"
       />
     </div>
@@ -120,16 +127,21 @@ async function buy() {
 
       <div class="fields">
         <label class="field">
-          <span>Name on the print</span>
+          <span>{{ couple ? 'First name' : 'Name on the print' }}</span>
           <input v-model="printName" type="text" maxlength="40" autocomplete="given-name">
         </label>
-        <label class="field">
+        <label v-if="couple" class="field">
+          <span>Second name</span>
+          <input v-model="printName2" type="text" maxlength="40">
+        </label>
+        <label v-else class="field">
           <span>Time of birth <small>(optional)</small></span>
           <input v-model="printTime" type="text" maxlength="20" placeholder="14:30">
         </label>
         <label class="field field--wide">
-          <span>Place of birth <small>(optional)</small></span>
-          <input v-model="printPlace" type="text" maxlength="60" placeholder="Zürich">
+          <span v-if="couple">Line under your dates <small>(optional)</small></span>
+          <span v-else>Place of birth <small>(optional)</small></span>
+          <input v-model="printPlace" type="text" maxlength="60" :placeholder="couple ? 'Zürich, since 2015' : 'Zürich'">
         </label>
         <label v-if="physical" class="field field--wide">
           <span>Ship to</span>

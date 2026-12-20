@@ -1,4 +1,4 @@
-import { SIGNS, parseDate } from './signs'
+import { SIGNS, parseDate, signFromDate } from './signs'
 import { helio, moonLongitude, sunLongitude, utDays } from './ephemeris'
 import type { BodyId, OrbitGeometry, OrbitInput, Point, Segment } from './types'
 
@@ -36,10 +36,74 @@ function chordEvery(step: number): number {
   return Math.max(1, Math.floor(SUN_CHORD_DAYS / step))
 }
 
+/**
+ * Where a ruling body stands, seen from the Sun. Planets: real heliocentric position.
+ * Sun and Moon: their real geocentric direction on the stylised rings of sun/moon mode.
+ */
+function bodyPoint(body: BodyId, ut: number): Point {
+  if (body === 'sun') { const l = sunLongitude(ut); return [RING_OUTER * Math.cos(l), RING_OUTER * Math.sin(l)] }
+  if (body === 'moon') { const l = moonLongitude(ut); return [RING_INNER * Math.cos(l), RING_INNER * Math.sin(l)] }
+  return helio(body, ut)
+}
+
+/** About this many lines per couple drawing, whatever the span. */
+const COUPLE_TARGET_SEGMENTS = 1800
+
+function computeCouple(input: OrbitInput & { partner: NonNullable<OrbitInput['partner']> }): OrbitGeometry {
+  const a = SIGNS[input.sign]
+  const bSign = input.partner.sign ?? signFromDate(input.partner.birthDate)
+  const b = SIGNS[bSign]
+  if (!a || !b) throw new Error('Unknown sign')
+  const startA = utDays(input.birthDate)
+  const startB = utDays(input.partner.birthDate)
+  const span = (input.durationYears ?? Math.max(a.cycleYears, b.cycleYears)) * DAYS_PER_YEAR
+  const maxSegments = input.maxSegments ?? DEFAULT_MAX_SEGMENTS
+  let step = Math.max(1, Math.round((span / COUPLE_TARGET_SEGMENTS) * 2) / 2)
+  while (Math.floor(span / step) > maxSegments) step = Math.round(step * 1.1 * 100) / 100
+  const n = Math.max(2, Math.floor(span / step))
+
+  const thin: Segment[] = []
+  const thinT: number[] = []
+  const track = { t: [] as number[], a: [] as Point[], b: [] as Point[] }
+  let maxR = 0
+  for (let i = 0; i < n; i++) {
+    const t = i * step
+    const pa = bodyPoint(a.body, startA + t)
+    const pb = bodyPoint(b.body, startB + t)
+    thin.push([pa, pb])
+    thinT.push(t)
+    track.t.push(t); track.a.push(pa); track.b.push(pb)
+    maxR = Math.max(maxR, Math.hypot(pa[0], pa[1]), Math.hypot(pb[0], pb[1]))
+  }
+
+  return {
+    sign: a.id,
+    body: a.body,
+    mode: 'couple',
+    birthDate: input.birthDate,
+    stepDays: step,
+    spanDays: (n - 1) * step,
+    thin,
+    thinT,
+    bold: [],
+    boldT: [],
+    track,
+    names: [BODY_NAME[a.body], BODY_NAME[b.body]],
+    periods: [PERIOD[a.body], PERIOD[b.body]],
+    couple: {
+      a: { sign: a.id, body: a.body, birthDate: input.birthDate },
+      b: { sign: b.id, body: b.body, birthDate: input.partner.birthDate },
+    },
+    first: thin[0]!,
+    bounds: { cx: 0, cy: 0, r: maxR * 1.05 },
+  }
+}
+
 /** Pure: same input, same output. No DOM, no framework. */
 export function computeOrbits(input: OrbitInput): OrbitGeometry {
   const info = SIGNS[input.sign]
   if (!info) throw new Error(`Unknown sign "${input.sign}"`)
+  if (input.partner) return computeCouple({ ...input, partner: input.partner })
   const start = utDays(input.birthDate)
   const duration = input.duration ?? 'cycle'
   const maxSegments = input.maxSegments ?? DEFAULT_MAX_SEGMENTS

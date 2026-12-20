@@ -15,6 +15,9 @@ const props = defineProps<{
   endDate?: string
   theme: ThemeId
   name?: string
+  /** Couples. */
+  date2?: string
+  name2?: string
   time?: string
   place?: string
   view: 'file' | 'print' | 'framed'
@@ -24,7 +27,10 @@ const props = defineProps<{
 
 const el = ref<HTMLCanvasElement>()
 let raf = 0
-const geom = computed(() => computeOrbits({ sign: props.sign, birthDate: props.date, duration: props.duration, endDate: props.endDate }))
+const geom = computed(() => computeOrbits({
+  sign: props.sign, birthDate: props.date, duration: props.duration, endDate: props.endDate,
+  partner: props.date2 ? { birthDate: props.date2 } : undefined,
+}))
 
 function draw() {
   cancelAnimationFrame(raf)
@@ -37,7 +43,7 @@ function draw() {
     if (!w || !h) return
     if (c.width !== w || c.height !== h) { c.width = w; c.height = h }
     const ctx = c.getContext('2d')!
-    const text = { name: props.name, time: props.time, place: props.place }
+    const text = { name: props.name, name2: props.name2, time: props.time, place: props.place }
     if (props.view === 'file') {
       drawPrint(ctx as unknown as PrintCtx, geom.value, w, h, text, THEMES[props.theme])
       return
@@ -58,7 +64,7 @@ onMounted(() => {
   draw()
 })
 onBeforeUnmount(() => { cancelAnimationFrame(raf); ro?.disconnect() })
-watch(() => [geom.value, props.theme, props.name, props.time, props.place, props.view, props.frame], draw)
+watch(() => [geom.value, props.theme, props.name, props.name2, props.time, props.place, props.view, props.frame], draw)
 </script>
 
 <template>

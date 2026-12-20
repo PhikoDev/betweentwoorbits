@@ -28,6 +28,10 @@ export const orders = sqliteTable('orders', {
   name: text('name'),
   birthTime: text('birth_time'),
   place: text('place'),
+  // Couples: the second person. Cleared on purge.
+  sign2: text('sign2'),
+  birthDate2: text('birth_date2'),
+  name2: text('name2'),
 
   // Physical orders. The address is cleared on purge; the country stays.
   frame: text('frame'),

@@ -35,18 +35,22 @@ export default defineEventHandler(async (event) => {
   const date = validDate(body.date, 'date')
   if (date < '1900-01-01') bad('Birthdays from 1900 onwards can be drawn.')
   const sign: SignId = typeof body.sign === 'string' ? (isSignId(body.sign) ? body.sign : bad('Unknown sign.')) : signFromDate(date)
-  const duration = body.duration === 'sinceBirth' ? 'sinceBirth' : 'cycle'
+  const date2 = body.date2 ? validDate(body.date2, 'date2') : undefined
+  if (date2 && date2 < '1900-01-01') bad('Birthdays from 1900 onwards can be drawn.')
+  const duration = !date2 && body.duration === 'sinceBirth' ? 'sinceBirth' : 'cycle'
   // "Today" comes from the visitor's clock, so since-birth matches what they watched.
   const today = duration === 'sinceBirth' ? validDate(body.today ?? new Date().toISOString().slice(0, 10), 'today') : undefined
   if (today && today <= date) bad('today must be after the birthday.')
   const themeId = (typeof body.theme === 'string' && body.theme in THEMES ? body.theme : 'lavender') as ThemeId
   const theme = THEMES[themeId]
-  const name = typeof body.name === 'string' ? body.name.replace(/[\u0000-\u001f]/g, '').trim().slice(0, 40) : undefined
+  const cleanName = (v: unknown) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f]/g, '').trim().slice(0, 40) : undefined)
+  const name = cleanName(body.name)
+  const name2 = date2 ? cleanName(body.name2) : undefined
   const format = body.format
   if (format !== 'png' && format !== 'svg' && format !== 'mp4') bad('format must be png, svg or mp4.')
 
-  const geom = computeOrbits({ sign, birthDate: date, duration, endDate: today })
-  const base = `betweentwoorbits-${sign}-${date}${duration === 'sinceBirth' ? '-since-birth' : ''}`
+  const geom = computeOrbits({ sign, birthDate: date, duration, endDate: today, partner: date2 ? { birthDate: date2 } : undefined })
+  const base = `betweentwoorbits-${sign}-${date}${date2 ? `-${geom.couple!.b.sign}-${date2}` : ''}${duration === 'sinceBirth' ? '-since-birth' : ''}`
   setHeader(event, 'cache-control', 'no-store')
 
   if (format === 'mp4') {
@@ -56,7 +60,7 @@ export default defineEventHandler(async (event) => {
     }
     videosRunning++
     try {
-      const mp4 = await renderRevealMp4({ geom, theme, name, sinceBirth: duration === 'sinceBirth', width: dims[0], height: dims[1] })
+      const mp4 = await renderRevealMp4({ geom, theme, name, name2, sinceBirth: duration === 'sinceBirth', width: dims[0], height: dims[1] })
       setHeader(event, 'content-type', 'video/mp4')
       setHeader(event, 'content-disposition', `attachment; filename="${base}.mp4"`)
       return mp4
