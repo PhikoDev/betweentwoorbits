@@ -8,10 +8,13 @@ importers:
 
   .:
     dependencies:
-      '@fontsource-variable/bodoni-moda':
+      '@fontsource-variable/jost':
         specifier: ^5.3.1
         version: 5.3.1
-      '@fontsource-variable/hanken-grotesk':
+      '@fontsource/bellefair':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/spectral':
         specifier: ^5.3.1
         version: 5.3.1
       '@libsql/client':
@@ -672,11 +675,14 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@fontsource-variable/bodoni-moda@5.3.1':
-    resolution: {integrity: sha512-EqTx5JD+f4foczINhaKWY4JyuPsrQh6O4cpnDXcIoWR65OI/R0ApYGBOBZsx5eAe0fdg6rnlk3OKvRR76aSdPg==}
+  '@fontsource-variable/jost@5.3.1':
+    resolution: {integrity: sha512-G0jKj36J7k8vSCp+akdgGceSJBe8bRifYdB620zScwvh9YU1hdlFa3CSRVQ8LmMhdsCy+MRZWB3X8eyf+wvCaw==}
 
-  '@fontsource-variable/hanken-grotesk@5.3.1':
-    resolution: {integrity: sha512-ySeVPck2WO9F12RQchVM102SIfKWVR7mnP0cMBMO9XN2hKduqluDJkZ3mCVKRcWP9YaZj4ZZ9gKNitzGc9izFA==}
+  '@fontsource/bellefair@5.3.1':
+    resolution: {integrity: sha512-x81yEc9tOD8ugCzMdeBUt65a7JfozfLOvtpiPOJeWTqJTj8nWmOcUHfzERLYVF6S6NlsdbmDrJOUISaVhlQFdA==}
+
+  '@fontsource/spectral@5.3.1':
+    resolution: {integrity: sha512-WPB3I9NPvcM3JtgF7n06qC5G1xjC7DzeWHjVNSiTLZcgiO40ukGPupVPAerTYYTEM6/lPpKSD+8ate4TKsJHNw==}
 
   '@isaacs/fs-minipass@4.0.1':
     resolution: {integrity: sha512-wgm9Ehl2jpeqP3zw/7mo3kRHFp5MEDhqAdwy1fTGkHAwnkGOVsgpvQhL8B5n1qlb01jV3n/bI0ZfZp5lWA1k4w==}
@@ -4873,9 +4879,11 @@ snapshots:
   '@esbuild/win32-x64@0.28.2':
     optional: true
 
-  '@fontsource-variable/bodoni-moda@5.3.1': {}
+  '@fontsource-variable/jost@5.3.1': {}
 
-  '@fontsource-variable/hanken-grotesk@5.3.1': {}
+  '@fontsource/bellefair@5.3.1': {}
+
+  '@fontsource/spectral@5.3.1': {}
 
   '@isaacs/fs-minipass@4.0.1':
     dependencies:

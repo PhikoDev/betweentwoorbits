@@ -15,7 +15,7 @@
   padding: 1.25rem var(--gutter);
 }
 .site-header__mark {
-  font: italic 400 var(--step-1) / 1 var(--serif);
+  font: italic 300 var(--step-1) / 1 var(--serif-italic);
   text-decoration: none;
   color: var(--ink);
 }

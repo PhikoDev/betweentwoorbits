@@ -18,12 +18,10 @@ export function registerFonts(): void {
   if (fontsReady) return
   const require = createRequire(import.meta.url)
   const file = (pkg: string, name: string) => require.resolve(`${pkg}/files/${name}`)
-  const bodoni = '@fontsource-variable/bodoni-moda'
-  const hanken = '@fontsource-variable/hanken-grotesk'
   for (const sub of ['latin', 'latin-ext']) {
-    GlobalFonts.registerFromPath(file(bodoni, `bodoni-moda-${sub}-wght-normal.woff2`), 'Bodoni Moda Variable')
-    GlobalFonts.registerFromPath(file(bodoni, `bodoni-moda-${sub}-wght-italic.woff2`), 'Bodoni Moda Italic')
-    GlobalFonts.registerFromPath(file(hanken, `hanken-grotesk-${sub}-wght-normal.woff2`), 'Hanken Grotesk Variable')
+    GlobalFonts.registerFromPath(file('@fontsource/bellefair', `bellefair-${sub}-400-normal.woff2`), 'Bellefair')
+    GlobalFonts.registerFromPath(file('@fontsource/spectral', `spectral-${sub}-300-italic.woff2`), 'Spectral Italic')
+    GlobalFonts.registerFromPath(file('@fontsource-variable/jost', `jost-${sub}-wght-normal.woff2`), 'Jost Variable')
   }
   fontsReady = true
 }

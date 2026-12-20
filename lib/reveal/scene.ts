@@ -177,9 +177,7 @@ export function createScene(opts: SceneOptions): Scene {
     for (let i = 0; i < pts.length && geom.track.t[i]! <= period + 1e-9; i++) out.push(pts[i]!)
     return out
   }
-  const outlines: Point[][] = geom.mode === 'night'
-    ? [outline(geom.track.a, geom.periods[0])]
-    : [outline(geom.track.a, geom.periods[0]), outline(geom.track.b, geom.periods[1])]
+  const outlines: Point[][] = [outline(geom.track.a, geom.periods[0]), outline(geom.track.b, geom.periods[1])]
 
   // Incremental line layers.
   const thinLayer = opts.createLayer(side, side)
@@ -201,7 +199,7 @@ export function createScene(opts: SceneOptions): Scene {
     return [lerp(a[i]!, a[i + 1]!, f), lerp(b[i]!, b[i + 1]!, f)]
   }
 
-  function dot(ctx: RevealCtx, [x, y]: Point, alpha: number, hollow = false) {
+  function dot(ctx: RevealCtx, [x, y]: Point, alpha: number) {
     if (alpha <= 0) return
     const rr = Math.max(2, side * 0.0065)
     ctx.fillStyle = theme.line
@@ -214,11 +212,7 @@ export function createScene(opts: SceneOptions): Scene {
     ctx.globalAlpha = alpha
     ctx.beginPath()
     ctx.arc(x, y, rr, 0, Math.PI * 2)
-    if (hollow) {
-      ctx.strokeStyle = theme.line
-      ctx.lineWidth = Math.max(1, rr * 0.4)
-      ctx.stroke()
-    } else ctx.fill()
+    ctx.fill()
   }
 
   function label(ctx: RevealCtx, text: string, [x, y]: Point, alpha: number) {
@@ -262,7 +256,7 @@ export function createScene(opts: SceneOptions): Scene {
   function typed(ctx: RevealCtx, t: number, alpha: number) {
     if (alpha <= 0) return
     const size = em * 1.3
-    ctx.font = `italic 400 ${size}px ${FONT_DISPLAY_ITALIC}`
+    ctx.font = `italic 300 ${size}px ${FONT_DISPLAY_ITALIC}`
     const lines = wrap(ctx, copy.prelude, maxTextW)
     let chars = Math.floor((t - T_TEXT) * TYPE_CPS)
     if (chars <= 0) return
@@ -338,16 +332,14 @@ export function createScene(opts: SceneOptions): Scene {
       }
     }
 
-    // The two bodies (and Earth at the centre for night drawings).
+    // The two bodies.
     const [pa, pb] = trackAt(day)
     const dotAlpha = ramp(t, T_DOTS, T_DOTS + 0.7) * endFade
-    if (geom.mode === 'night') dot(ctx, S([0, 0]), dotAlpha * 0.8, true)
     dot(ctx, S(pa), dotAlpha)
     dot(ctx, S(pb), dotAlpha)
     const labelAlpha = ramp(t, T_DOTS + 0.3, T_DOTS + 1.0) * (1 - ramp(t, T_DRAW + 0.4, T_DRAW + 1.4))
     label(ctx, copy.labels[0], S(pa), labelAlpha)
     label(ctx, copy.labels[1], S(pb), labelAlpha)
-    if (geom.mode === 'night') label(ctx, 'Earth', S([0, 0]), labelAlpha)
 
     // Top band: the typed prelude, then the date counter.
     typed(ctx, t, 1 - ramp(t, T_DRAW - 0.2, T_DRAW + 0.5))
@@ -368,7 +360,7 @@ export function createScene(opts: SceneOptions): Scene {
     }
 
     // Bottom band: "Your line.", birthdays, then the signature.
-    const italic = (s: number) => `italic 400 ${s}px ${FONT_DISPLAY_ITALIC}`
+    const italic = (s: number) => `italic 300 ${s}px ${FONT_DISPLAY_ITALIC}`
     textBlock(ctx, [{ text: copy.yourLine, font: italic(em * 1.2), color: theme.text, size: em * 1.2 }], bottomBand,
       ramp(t, T_LINE + 0.6, T_LINE + 1.2) * (1 - ramp(t, T_DRAW + 0.6, T_DRAW + 1.3)))
 

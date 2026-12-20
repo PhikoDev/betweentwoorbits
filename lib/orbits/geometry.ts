@@ -4,8 +4,6 @@ import type { BodyId, OrbitGeometry, OrbitInput, Point, Segment } from './types'
 
 export const DAYS_PER_YEAR = 365.256
 export const DEFAULT_MAX_SEGMENTS = 20_000
-/** Night mode: thin Sun→planet chords about every N days. */
-const SUN_CHORD_DAYS = 6
 /** Stylised ring radii for sun/moon mode (angles are real, radii are not). */
 export const RING_OUTER = 1.0
 export const RING_INNER = 0.62
@@ -23,18 +21,9 @@ export const BODY_NAME: Record<BodyId | 'earth', string> = {
 
 function names(mode: string, body: BodyId): [string, string] {
   if (mode === 'day') return ['Earth', BODY_NAME[body]]
-  if (mode === 'night') return ['Sun', BODY_NAME[body]]
   return ['Sun', 'Moon']
 }
 
-function segmentCount(mode: string, samples: number, step: number): number {
-  if (mode !== 'night') return samples
-  return Math.max(0, samples - 1) + Math.ceil(samples / chordEvery(step))
-}
-
-function chordEvery(step: number): number {
-  return Math.max(1, Math.floor(SUN_CHORD_DAYS / step))
-}
 
 /**
  * Where a ruling body stands, seen from the Sun. Planets: real heliocentric position.
@@ -120,7 +109,7 @@ export function computeOrbits(input: OrbitInput): OrbitGeometry {
 
   // Raise the step until the drawing fits the segment budget.
   let step = info.stepDays
-  while (segmentCount(info.mode, Math.floor(spanDays / step), step) > maxSegments) {
+  while (Math.floor(spanDays / step) > maxSegments) {
     step = Math.round(step * 1.1 * 100) / 100
   }
   const n = Math.max(2, Math.floor(spanDays / step))
@@ -140,26 +129,6 @@ export function computeOrbits(input: OrbitInput): OrbitGeometry {
       thin.push(seg)
       thinT.push(t)
       keep(t, seg[0], seg[1])
-    }
-  } else if (info.mode === 'night') {
-    const body = info.body as 'mercury' | 'venus' | 'mars' | 'jupiter' | 'saturn'
-    const every = chordEvery(step)
-    let prev: Point | null = null
-    for (let i = 0; i < n; i++) {
-      const t = i * step
-      const [ex, ey] = helio('earth', start + t)
-      const [px, py] = helio(body, start + t)
-      const p: Point = [px - ex, py - ey]
-      keep(t, [-ex, -ey], p)
-      if (i % every === 0) {
-        thin.push([[-ex, -ey], p])
-        thinT.push(t)
-      }
-      if (prev) {
-        bold.push([prev, p])
-        boldT.push(t)
-      }
-      prev = p
     }
   } else {
     const [rs, rm] = info.outer === 'sun' ? [RING_OUTER, RING_INNER] : [RING_INNER, RING_OUTER]

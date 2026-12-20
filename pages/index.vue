@@ -22,9 +22,9 @@ const steps: Step[] = [
     text: 'Each sun sign has a ruling planet. Saturn needs 29 and a half years to go round the Sun once, so its drawing takes most of a lifetime.',
   },
   {
-    sign: 'taurus',
-    label: 'Venus seen from Earth, eight years from today',
-    text: 'Night signs are drawn from Earth. Seen from here, Venus slows, loops backwards and moves on. Those loops are the bold line.',
+    sign: 'sagittarius',
+    label: 'Jupiter and Earth, twelve years from today',
+    text: 'Each planet rules two signs: Jupiter has Sagittarius and Pisces, Venus has Taurus and Libra. Both signs draw the same planet with Earth.',
   },
   {
     sign: 'leo',
@@ -56,7 +56,7 @@ onBeforeUnmount(() => io?.disconnect())
 
 const signs = SIGN_IDS.map((id) => {
   const s = SIGNS[id]
-  const how = s.mode === 'day' ? 'drawn from the Sun' : s.mode === 'night' ? 'drawn from Earth' : 'on two rings'
+  const how = s.mode === 'day' ? 'with Earth' : 'on two rings'
   const who = s.mode === 'sunmoon' ? (s.outer === 'sun' ? 'The Sun and the Moon' : 'The Moon and the Sun') : BODY_NAME[s.body]
   const fmt = ([m, d]: [number, number]) => `${d} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1]}`
   return { id, name: signName(id), who, how, dates: `${fmt(s.from)} to ${fmt(s.to)}` }
@@ -96,7 +96,7 @@ const signs = SIGN_IDS.map((id) => {
 
       <section class="signs" aria-labelledby="signs-title">
         <h2 id="signs-title">Whose drawing is yours</h2>
-        <p class="signs__intro">Each sign takes its classical ruler. Day signs are drawn from the Sun, night signs from Earth.</p>
+        <p class="signs__intro">Each sign takes its classical ruler, drawn with Earth as seen from the Sun. Cancer and Leo take the Moon and the Sun.</p>
         <ul class="signs__list">
           <li v-for="s in signs" :key="s.id">
             <span class="signs__name">{{ s.name }}</span>

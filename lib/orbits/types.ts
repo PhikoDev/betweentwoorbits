@@ -9,10 +9,10 @@ export type SignId =
 export type BodyId = 'mercury' | 'venus' | 'mars' | 'jupiter' | 'saturn' | 'sun' | 'moon'
 
 /**
- * day = heliocentric chords, night = geocentric loops, sunmoon = two stylised rings,
+ * day = heliocentric chords between Earth and the planet, sunmoon = two stylised rings,
  * couple = two people's planets joined, each from its owner's birthday.
  */
-export type DrawMode = 'day' | 'night' | 'sunmoon' | 'couple'
+export type DrawMode = 'day' | 'sunmoon' | 'couple'
 
 export type Duration = 'cycle' | 'sinceBirth'
 
@@ -51,7 +51,7 @@ export interface Person {
 }
 
 export interface Bounds {
-  /** Centre: the Sun (day, sunmoon) or Earth (night). Always the origin. */
+  /** Centre: the Sun. Always the origin. */
   cx: number
   cy: number
   /** Max point distance × 1.05. */
@@ -70,12 +70,12 @@ export interface OrbitGeometry {
   thin: Segment[]
   /** Day offset (from the birthday) of each thin segment. */
   thinT: number[]
-  /** Bold path segments (night mode), in time order. */
+  /** Bold path segments, in time order. Empty for every mode since the night mode was retired. */
   bold: Segment[]
   boldT: number[]
   /**
    * The two moving bodies, sampled every step (same frame as the drawing).
-   * day: a = Earth, b = planet. night: a = Sun, b = planet (Earth at the centre).
+   * day: a = Earth, b = planet.
    * sunmoon: a = Sun ring, b = Moon ring.
    */
   track: { t: number[]; a: Point[]; b: Point[] }

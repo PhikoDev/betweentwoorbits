@@ -54,7 +54,7 @@ const until = computed(() => data.value
   gap: 1.25rem;
   text-align: center;
 }
-.dl h1 { font-size: var(--step-3); font-style: italic; color: var(--ink); }
+.dl h1 { font: italic 300 var(--step-3) / 1.15 var(--serif-italic); color: var(--ink); }
 .dl__caption { color: var(--dusk); }
 .dl__files { list-style: none; padding: 0; margin: 1.5rem 0; display: grid; gap: 1rem; justify-items: center; }
 .dl__files li { display: grid; gap: 0.35rem; justify-items: center; }

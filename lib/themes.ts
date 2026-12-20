@@ -45,13 +45,15 @@ export const THEMES: Record<ThemeId, Theme> = {
 }
 
 /**
- * Canvas font stacks. The web page loads the families via @fontsource ("… Variable").
- * The server registers the same woff2 files; italic gets its own family name there, because
- * @napi-rs/canvas lets the last file registered under a family win. Browsers skip that name.
+ * Canvas font stacks, the same as the page's CSS. Display: Bellefair (one weight, 400).
+ * Italic lines: Spectral Light Italic, used as `italic 300`, because Bellefair has no italic.
+ * Interface: Jost. The server registers the same woff2 files (lib/video/mp4.ts); Spectral is
+ * registered there as "Spectral Italic" so it can never stand in for an upright face.
+ * Browsers skip that name and use the page's "Spectral".
  */
-export const FONT_DISPLAY = '"Bodoni Moda Variable", "Bodoni 72", Didot, serif'
-export const FONT_DISPLAY_ITALIC = '"Bodoni Moda Italic", "Bodoni Moda Variable", "Bodoni 72", Didot, serif'
-export const FONT_UI = '"Hanken Grotesk Variable", "Helvetica Neue", Arial, sans-serif'
+export const FONT_DISPLAY = '"Bellefair", Georgia, serif'
+export const FONT_DISPLAY_ITALIC = '"Spectral Italic", "Spectral", Georgia, serif'
+export const FONT_UI = '"Jost Variable", Futura, "Helvetica Neue", Arial, sans-serif'
 
 export const DEFAULT_THEME: ThemeId = 'lavender'
 

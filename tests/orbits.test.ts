@@ -53,13 +53,8 @@ describe('computeOrbits', () => {
       const info = SIGNS[sign]
       const g = computeOrbits({ sign, birthDate: birth })
       const n = Math.floor((info.cycleYears * 365.256) / info.stepDays)
-      if (info.mode === 'night') {
-        expect(g.bold.length).toBe(n - 1)
-        expect(g.thin.length).toBe(Math.ceil(n / Math.max(1, Math.floor(6 / info.stepDays))))
-      } else {
-        expect(g.thin.length).toBe(n)
-        expect(g.bold.length).toBe(0)
-      }
+      expect(g.thin.length).toBe(n)
+      expect(g.bold.length).toBe(0)
       expect(g.first).toBe(g.thin[0])
       expect(g.thinT[0]).toBe(0)
       expect(g.bounds.r).toBeGreaterThan(0)

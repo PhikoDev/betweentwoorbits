@@ -11,8 +11,10 @@
   --hair: rgba(75, 58, 120, 0.22);
   --gold: #c9a24b;
 
-  --serif: "Bodoni Moda Variable", "Bodoni 72", Didot, serif;
-  --sans: "Hanken Grotesk Variable", "Helvetica Neue", Arial, sans-serif;
+  --serif: "Bellefair", Georgia, serif;
+  /* Bellefair has no italic: italic lines use Spectral Light Italic, always at weight 300. */
+  --serif-italic: "Spectral", Georgia, serif;
+  --sans: "Jost Variable", Futura, "Helvetica Neue", Arial, sans-serif;
 
   /* Scale on a 1.25 ratio from a 17px base. */
   --step--1: 0.8rem;
@@ -50,7 +52,7 @@ h1, h2, h3 {
   font-family: var(--serif);
   font-weight: 400;
   line-height: 1.12;
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
   margin: 0;
   text-wrap: balance;
 }

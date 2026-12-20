@@ -3,9 +3,10 @@ export default defineNuxtConfig({
   devtools: { enabled: false },
   // Fonts are self-hosted (no third-party font requests: Swiss/EU privacy).
   css: [
-    '@fontsource-variable/bodoni-moda/opsz.css',
-    '@fontsource-variable/bodoni-moda/opsz-italic.css',
-    '@fontsource-variable/hanken-grotesk/index.css',
+    // Bellefair for display, Spectral Light Italic for signature lines (Bellefair has no italic), Jost for the interface.
+    '@fontsource/bellefair/index.css',
+    '@fontsource/spectral/300-italic.css',
+    '@fontsource-variable/jost/index.css',
     '~/assets/css/main.css',
   ],
   app: {

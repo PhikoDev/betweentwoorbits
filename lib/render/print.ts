@@ -77,10 +77,10 @@ export function drawPrint(ctx: PrintCtx, geom: OrbitGeometry, W: number, H: numb
 
   ctx.fillStyle = theme.text
   const dl = dateLine(geom, text)
-  ctx.font = `italic 400 ${W * 0.026}px ${FONT_DISPLAY_ITALIC}`
+  ctx.font = `italic 300 ${W * 0.026}px ${FONT_DISPLAY_ITALIC}`
   // Long couple lines shrink to fit the margins.
   const fit = Math.min(1, (W * 0.84) / ctx.measureText(dl).width)
-  ctx.font = `italic 400 ${W * 0.026 * fit}px ${FONT_DISPLAY_ITALIC}`
+  ctx.font = `italic 300 ${W * 0.026 * fit}px ${FONT_DISPLAY_ITALIC}`
   ctx.fillText(dl, center, y)
   y += W * 0.058
 

@@ -1,39 +1,40 @@
 # Build spec – betweentwoorbits
 
 ## 1. Concept
-User enters a birthday. We find their sun sign, its traditional ruling planet, and whether it is a day or night sign. Then we draw that planet's dance with Earth, starting at the real positions on the birthday, and animate it line by line.
+User enters a birthday. We find their sun sign and its traditional ruling planet. Then we draw that planet's dance with Earth, starting at the real positions on the birthday, and animate it line by line.
 
-## 2. Sign mapping (fixed – do not change without new reference images)
+## 2. Sign mapping
+
+Every planet sign is drawn the same way (planet and Earth, seen from the Sun). The night mode (geocentric loops) was retired on 2026-12-20, so the five former night signs take the cycle and step of the day sign that shares their planet. Their old images in `reference/images` no longer apply.
 
 | Sign | Dates (MVP) | Body | Mode | Cycle (years) | Sample step (days) |
 |---|---|---|---|---|---|
 | Aries | 21 Mar – 19 Apr | Mars | day | 15 | 6 |
-| Taurus | 20 Apr – 20 May | Venus | night | 8 | 2 |
+| Taurus | 20 Apr – 20 May | Venus | day | 8 | 4 |
 | Gemini | 21 May – 20 Jun | Mercury | day | 6.3 | 1.5 |
 | Cancer | 21 Jun – 22 Jul | Moon | sunmoon (Moon outer) | 1 | 1 |
 | Leo | 23 Jul – 22 Aug | Sun | sunmoon (Sun outer) | 1 | 1 |
-| Virgo | 23 Aug – 22 Sep | Mercury | night | 6.3 | 1 |
+| Virgo | 23 Aug – 22 Sep | Mercury | day | 6.3 | 1.5 |
 | Libra | 23 Sep – 22 Oct | Venus | day | 8 | 4 |
-| Scorpio | 23 Oct – 21 Nov | Mars | night | 15 | 3 |
+| Scorpio | 23 Oct – 21 Nov | Mars | day | 15 | 6 |
 | Sagittarius | 22 Nov – 21 Dec | Jupiter | day | 12 | 8 |
-| Capricorn | 22 Dec – 19 Jan | Saturn | night | 29.5 | 6 |
+| Capricorn | 22 Dec – 19 Jan | Saturn | day | 29.5 | 12 |
 | Aquarius | 20 Jan – 18 Feb | Saturn | day | 29.5 | 12 |
-| Pisces | 19 Feb – 20 Mar | Jupiter | night | 12 | 4 |
+| Pisces | 19 Feb – 20 Mar | Jupiter | day | 12 | 8 |
 
 Later: compute the exact sun sign from the Sun's ecliptic longitude at the birth moment (needs time + timezone on cusp days). If the birthday is a cusp day and no time is given, let the user pick.
 
 ## 3. Drawing modes (all positions from astronomy-engine, ecliptic plane, x/y only)
 - **day** (heliocentric): every `step` days, one segment from Earth's heliocentric position to the planet's heliocentric position. All segments are thin.
-- **night** (geocentric): planet position minus Earth position, sampled every `step` days and joined into one continuous **bold** path (the loops). Also add thin segments from the Sun (−Earth) to the planet, sampled about every 6 days.
 - **sunmoon**: geocentric ecliptic longitudes of Sun and Moon. Place them on two rings with stylised radii (outer 1.0, inner 0.62); each day, draw one thin segment between them. The rings are stylised and the angles are real; the "how it works" copy must say so.
 
-**First segment** = the birthday itself (night mode: the Sun→planet chord on the birthday) → drawn last, on top, in gold (`#c9a24b`), 2–3× line width. It's called "your line" in the UI.
+**First segment** = the birthday itself → drawn last, on top, in gold (`#c9a24b`), 2–3× line width. It's called "your line" in the UI.
 
 **Durations:**
 - `cycle` (default): one cycle from the table, starting on the birthday.
 - `sinceBirth`: from birthday until today (gets denser with age). Cap the segment count, raising `step` when needed, so rendering stays under 20k segments.
 
-**Bounds:** square, centered on the Sun (day, sunmoon) or Earth (night). Radius = max point distance × 1.05.
+**Bounds:** square, centered on the Sun. Radius = max point distance × 1.05.
 
 ## 4. Look
 - Background `#faf8ff` (light) / optional night theme `#14111f`
@@ -67,7 +68,7 @@ Rules:
 ## 6. Pages
 - `/`: scrollytelling landing. The hero draws the Venus rose live; one birthday input.
 - `/draw?d=YYYY-MM-DD`: reveal + share + "make it real" (product picker with wall mock-ups). The URL holds the date so links can be shared.
-- `/signs/[sign]`: 12 SEO pages (picture, planet story, day/night explanation, CTA)
+- `/signs/[sign]`: 12 SEO pages (picture, planet story, the other sign sharing the planet, CTA)
 - `/patterns/[planet]-earth`: planet pages (for example /patterns/venus-earth)
 - `/how-it-works`: honest astronomy explanation
 - `/checkout/success`, `/legal/*` (Swiss + EU: imprint, privacy, terms, withdrawal)

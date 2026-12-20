@@ -13,9 +13,9 @@ useHead({ title: 'How it works: between two orbits' })
       <h2>Drawn from the real sky</h2>
       <p>The positions come from astronomy-engine, an open-source library that calculates where the planets really are, including their elliptical orbits. The drawing begins with the positions at noon (UTC) on your birthday, seen from above the plane of Earth’s orbit.</p>
 
-      <h2>Day signs and night signs</h2>
-      <p>Day signs (Aries, Gemini, Libra, Sagittarius, Aquarius) are seen from the Sun. Every few days a thin line joins Earth and the planet, and over one full cycle the lines fill in a pattern.</p>
-      <p>Night signs (Taurus, Virgo, Scorpio, Capricorn, Pisces) are seen from Earth. The bold line is the path of the planet as it appears from here, with the loops it makes when it seems to move backwards. The thin lines join the Sun and the planet.</p>
+      <h2>Your planet and Earth</h2>
+      <p>The drawing is seen from the Sun. Every few days a thin line joins Earth and your planet, and over one full cycle the lines fill in a pattern.</p>
+      <p>Each planet rules two signs: Mars has Aries and Scorpio, Venus has Taurus and Libra, Mercury has Gemini and Virgo, Jupiter has Sagittarius and Pisces, and Saturn has Capricorn and Aquarius. Both signs of a planet draw the same kind of shape; where it starts comes from your birthday.</p>
       <p>Cancer and Leo show the Sun and the Moon as seen from Earth over one year. Their directions are real; the two rings are drawn at a fixed size, because the Moon’s orbit is about 400 times smaller than Earth’s distance to the Sun and would not be visible otherwise.</p>
 
       <h2>Your line</h2>

@@ -34,9 +34,10 @@ describe('reveal copy', () => {
     expect(day.prelude).toBe('1 October 1992. Phil, this is where Venus and Earth stood the day you were born.')
     expect(day.signature).toBe('Drawn by Venus and Earth, for Phil.')
     expect(day.caption).toBe('Venus and Earth, 8 years, from 1 October 1992')
-    const night = revealCopy(computeOrbits({ sign: 'taurus', birthDate: '1992-05-01' }))
-    expect(night.prelude).toContain('This is where Venus stood, seen from Earth')
-    expect(night.signature).toBe('Drawn by Venus and Earth, for you.')
+    // Taurus shares Venus with Libra and is drawn the same way.
+    const taurus = revealCopy(computeOrbits({ sign: 'taurus', birthDate: '1992-05-01' }))
+    expect(taurus.prelude).toBe('1 May 1992. This is where Venus and Earth stood the day you were born.')
+    expect(taurus.signature).toBe('Drawn by Venus and Earth, for you.')
     const leo = revealCopy(computeOrbits({ sign: 'leo', birthDate: '1992-08-01' }))
     expect(leo.signature).toBe('Drawn by the Sun and the Moon, for you.')
   })

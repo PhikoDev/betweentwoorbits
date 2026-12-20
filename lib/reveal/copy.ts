@@ -94,7 +94,6 @@ export function revealCopy(g: OrbitGeometry, name?: string, name2?: string): Rev
   const greet = who ? `${who}, this` : 'This'
   let where: string
   if (g.mode === 'day') where = `is where ${g.names[1]} and Earth stood the day you were born.`
-  else if (g.mode === 'night') where = `is where ${g.names[1]} stood, seen from Earth, the day you were born.`
   else where = 'is where the Sun and the Moon stood the day you were born.'
   return {
     prelude: `${date}. ${greet} ${where}`,

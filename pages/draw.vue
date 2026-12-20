@@ -7,7 +7,7 @@ import { computeOrbits, signFromDate, type OrbitGeometry } from '~/lib/orbits'
 import { createScene, type RevealCtx, type Scene } from '~/lib/reveal/scene'
 import { longDate, signName } from '~/lib/reveal/copy'
 import { drawFrame, type Ctx2D } from '~/lib/render/canvas'
-import { THEMES, FONT_DISPLAY_ITALIC, FONT_UI, type ThemeId } from '~/lib/themes'
+import { THEMES, FONT_DISPLAY, FONT_DISPLAY_ITALIC, FONT_UI, type ThemeId } from '~/lib/themes'
 import { birthdayError, todayIso } from '~/utils/dates'
 import { saveBlob } from '~/utils/download'
 import { createTonePlayer } from '~/utils/tones'
@@ -176,8 +176,8 @@ onMounted(async () => {
   reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   // Canvas text needs the web fonts loaded before the first frame.
   await Promise.all([
-    document.fonts.load(`italic 400 20px ${FONT_DISPLAY_ITALIC}`),
-    document.fonts.load('400 20px "Bodoni Moda Variable"'),
+    document.fonts.load(`italic 300 20px ${FONT_DISPLAY_ITALIC}`),
+    document.fonts.load(`400 20px ${FONT_DISPLAY}`),
     document.fonts.load(`400 16px ${FONT_UI}`),
   ]).catch(() => {})
   buildGeometry()
@@ -257,7 +257,7 @@ async function downloadPicture() {
   ctx.drawImage(art, (W - side) / 2, 120)
   ctx.textAlign = 'center'
   ctx.fillStyle = theme.value.text
-  ctx.font = `italic 400 64px ${FONT_DISPLAY_ITALIC}`
+  ctx.font = `italic 300 64px ${FONT_DISPLAY_ITALIC}`
   ctx.fillText(scene.copy.signature, W / 2, 2010)
   ctx.fillStyle = theme.value.muted
   ctx.font = `400 34px ${FONT_UI}`
@@ -388,7 +388,7 @@ const summary = computed(() => {
 }
 .draw__mark {
   white-space: nowrap;
-  font: italic 400 var(--step-0) / 1 var(--serif);
+  font: italic 300 var(--step-0) / 1 var(--serif-italic);
   color: var(--page-muted);
   text-decoration: none;
 }
@@ -425,7 +425,7 @@ const summary = computed(() => {
 }
 .draw__note { font-size: var(--step--1); color: var(--page-muted); text-align: center; max-width: 40ch; }
 .draw__note--error { color: #a33a4f; }
-.draw__summary { font: italic 400 var(--step-0) / 1.3 var(--serif); color: var(--page-muted); }
+.draw__summary { font: italic 300 var(--step-0) / 1.3 var(--serif-italic); color: var(--page-muted); }
 
 .seg { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; }
 .seg label, .share label { display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; min-height: 2.75rem; }
