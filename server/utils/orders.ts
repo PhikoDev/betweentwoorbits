@@ -21,8 +21,6 @@ export type OrderFileId = keyof typeof ORDER_FILES
 /** The file the print service downloads. */
 const POD_FILE = 'pod.jpg'
 
-const files = () => useStorage('orders')
-const fileKey = (orderId: string, name: string) => `${orderId}:${name}`
 const token = () => randomBytes(24).toString('base64url')
 
 export function newOrderId(): string {
@@ -109,8 +107,8 @@ export async function fulfilOrder(orderId: string): Promise<Order['status']> {
 async function prepareDownload(o: Order): Promise<Order['status']> {
   const db = useDb()
   const geom = geometryFor(o)
-  await files().setItemRaw(fileKey(o.id, ORDER_FILES.png.key), await renderPrintPng(geom, printText(o), themeOf(o)))
-  await files().setItemRaw(fileKey(o.id, ORDER_FILES.pdf.key), renderPrintPdf(geom, printText(o), themeOf(o)))
+  await putOrderFile(o.id, ORDER_FILES.png.key, await renderPrintPng(geom, printText(o), themeOf(o)), ORDER_FILES.png.type)
+  await putOrderFile(o.id, ORDER_FILES.pdf.key, renderPrintPdf(geom, printText(o), themeOf(o)), ORDER_FILES.pdf.type)
 
   const downloadToken = token()
   const readyAt = Date.now()
@@ -141,7 +139,7 @@ async function submitPrint(o: Order): Promise<Order['status']> {
   // The file the printer downloads: JPEG at the product's print size.
   const geom = geometryFor(o)
   const [w, h] = product.pod.pixels
-  await files().setItemRaw(fileKey(o.id, POD_FILE), await renderPrintRaster(geom, printText(o), themeOf(o), w, h, 'jpeg'))
+  await putOrderFile(o.id, POD_FILE, await renderPrintRaster(geom, printText(o), themeOf(o), w, h, 'jpeg'), 'image/jpeg')
 
   const assetToken = o.assetToken ?? token()
   const callbackToken = o.callbackToken ?? token()
@@ -214,14 +212,12 @@ export async function refreshOpenPrintOrders(): Promise<number> {
   return open.length
 }
 
-export async function readOrderFile(o: Order, file: OrderFileId): Promise<Buffer | null> {
-  const raw = await files().getItemRaw(fileKey(o.id, ORDER_FILES[file].key))
-  return raw ? Buffer.from(raw as ArrayBuffer) : null
+export function readOrderFile(o: Order, file: OrderFileId): Promise<StoredFile | null> {
+  return getOrderFile(o.id, ORDER_FILES[file].key)
 }
 
-export async function readPrintAsset(o: Order): Promise<Buffer | null> {
-  const raw = await files().getItemRaw(fileKey(o.id, POD_FILE))
-  return raw ? Buffer.from(raw as ArrayBuffer) : null
+export function readPrintAsset(o: Order): Promise<StoredFile | null> {
+  return getOrderFile(o.id, POD_FILE)
 }
 
 /**
@@ -242,7 +238,7 @@ export async function purgeOrders(now = Date.now()): Promise<{ abandoned: number
     and(eq(orders.status, 'cancelled'), lt(orders.paidAt, cutoff)),
   ))
   for (const { id } of due) {
-    for (const name of [ORDER_FILES.png.key, ORDER_FILES.pdf.key, POD_FILE]) await files().removeItem(fileKey(id, name))
+    await removeOrderFiles(id, [ORDER_FILES.png.key, ORDER_FILES.pdf.key, POD_FILE])
   }
   if (due.length) {
     await db.update(orders)

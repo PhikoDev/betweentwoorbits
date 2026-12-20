@@ -9,8 +9,8 @@ export default defineEventHandler(async (event) => {
   const data = order ? await readPrintAsset(order) : null
   if (!order || !data) throw createError({ statusCode: 404, statusMessage: 'Not found' })
   setHeader(event, 'content-type', 'image/jpeg')
-  setHeader(event, 'content-length', data.length)
+  setHeader(event, 'content-length', data.size)
   setHeader(event, 'cache-control', 'private, no-store')
   setHeader(event, 'x-robots-tag', 'noindex')
-  return data
+  return sendStream(event, data.stream)
 })

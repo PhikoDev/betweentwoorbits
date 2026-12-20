@@ -5,3 +5,5 @@ out
 .env
 .playwright-mcp
 .data
+.env*.local
+.vercel

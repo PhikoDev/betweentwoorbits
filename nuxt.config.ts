@@ -23,8 +23,6 @@ export default defineNuxtConfig({
   runtimeConfig: {
     stripeSecretKey: '',
     stripeWebhookSecret: '',
-    databaseUrl: 'file:.data/orders.db',
-    databaseAuthToken: '',
     resendApiKey: '',
     emailFrom: 'between two orbits <hello@example.com>',
     cronSecret: '',
@@ -35,7 +33,7 @@ export default defineNuxtConfig({
   },
   nitro: {
     storage: {
-      // Paid files. Local disk for development; mount S3/R2 here for production (unstorage driver).
+      // Paid files in development only. With a Blob store connected, server/utils/fileStore.ts uses that instead.
       orders: { driver: 'fs', base: './.data/orders' },
     },
     // Native canvas and the ffmpeg binary must stay external to the server bundle.
