@@ -1,0 +1,110 @@
+import { SIGNS, parseDate } from './signs'
+import { helio, moonLongitude, sunLongitude, utDays } from './ephemeris'
+import type { OrbitGeometry, OrbitInput, Point, Segment } from './types'
+
+export const DAYS_PER_YEAR = 365.256
+export const DEFAULT_MAX_SEGMENTS = 20_000
+/** Night mode: thin Sun→planet chords about every N days. */
+const SUN_CHORD_DAYS = 6
+/** Stylised ring radii for sun/moon mode (angles are real, radii are not). */
+export const RING_OUTER = 1.0
+export const RING_INNER = 0.62
+
+function segmentCount(mode: string, samples: number, step: number): number {
+  if (mode !== 'night') return samples
+  return Math.max(0, samples - 1) + Math.ceil(samples / chordEvery(step))
+}
+
+function chordEvery(step: number): number {
+  return Math.max(1, Math.floor(SUN_CHORD_DAYS / step))
+}
+
+/** Pure: same input, same output. No DOM, no framework. */
+export function computeOrbits(input: OrbitInput): OrbitGeometry {
+  const info = SIGNS[input.sign]
+  if (!info) throw new Error(`Unknown sign "${input.sign}"`)
+  const start = utDays(input.birthDate)
+  const duration = input.duration ?? 'cycle'
+  const maxSegments = input.maxSegments ?? DEFAULT_MAX_SEGMENTS
+
+  let spanDays: number
+  if (duration === 'sinceBirth') {
+    if (!input.endDate) throw new Error('sinceBirth needs endDate (pass today explicitly)')
+    parseDate(input.endDate)
+    spanDays = utDays(input.endDate) - start
+    if (spanDays <= 0) throw new Error('endDate must be after birthDate')
+  } else {
+    spanDays = (input.durationYears ?? info.cycleYears) * DAYS_PER_YEAR
+  }
+
+  // Raise the step until the drawing fits the segment budget.
+  let step = info.stepDays
+  while (segmentCount(info.mode, Math.floor(spanDays / step), step) > maxSegments) {
+    step = Math.round(step * 1.1 * 100) / 100
+  }
+  const n = Math.max(2, Math.floor(spanDays / step))
+
+  const thin: Segment[] = []
+  const thinT: number[] = []
+  const bold: Segment[] = []
+  const boldT: number[] = []
+
+  if (info.mode === 'day') {
+    const body = info.body as 'mercury' | 'venus' | 'mars' | 'jupiter' | 'saturn'
+    for (let i = 0; i < n; i++) {
+      const t = i * step
+      thin.push([helio('earth', start + t), helio(body, start + t)])
+      thinT.push(t)
+    }
+  } else if (info.mode === 'night') {
+    const body = info.body as 'mercury' | 'venus' | 'mars' | 'jupiter' | 'saturn'
+    const every = chordEvery(step)
+    let prev: Point | null = null
+    for (let i = 0; i < n; i++) {
+      const t = i * step
+      const [ex, ey] = helio('earth', start + t)
+      const [px, py] = helio(body, start + t)
+      const p: Point = [px - ex, py - ey]
+      if (i % every === 0) {
+        thin.push([[-ex, -ey], p])
+        thinT.push(t)
+      }
+      if (prev) {
+        bold.push([prev, p])
+        boldT.push(t)
+      }
+      prev = p
+    }
+  } else {
+    const [rs, rm] = info.outer === 'sun' ? [RING_OUTER, RING_INNER] : [RING_INNER, RING_OUTER]
+    for (let i = 0; i < n; i++) {
+      const t = i * step
+      const ls = sunLongitude(start + t)
+      const lm = moonLongitude(start + t)
+      thin.push([[rs * Math.cos(ls), rs * Math.sin(ls)], [rm * Math.cos(lm), rm * Math.sin(lm)]])
+      thinT.push(t)
+    }
+  }
+
+  let maxR = 0
+  for (const list of [thin, bold]) {
+    for (const [a, b] of list) {
+      maxR = Math.max(maxR, Math.hypot(a[0], a[1]), Math.hypot(b[0], b[1]))
+    }
+  }
+
+  return {
+    sign: info.id,
+    body: info.body,
+    mode: info.mode,
+    birthDate: input.birthDate,
+    stepDays: step,
+    spanDays: (n - 1) * step,
+    thin,
+    thinT,
+    bold,
+    boldT,
+    first: thin[0]!,
+    bounds: { cx: 0, cy: 0, r: maxR * 1.05 },
+  }
+}
