@@ -22,7 +22,7 @@ useHead({ title: 'How it works: between two orbits' })
       <p>The gold line is the first one: the line between the two on the day you were born. The shape of each planet’s drawing is a family shared by everyone with that planet, and it slowly turns over the years. Where it starts, and which line is gold, comes from your birthday.</p>
 
       <h2>What we keep</h2>
-      <p>Nothing. The drawing is calculated in your browser. If you download the video, your birthday and name are sent to make the file and are not stored.</p>
+      <p>The drawing is calculated in your browser; watching it stores nothing. If you download the video, your birthday and name are sent to make the file and are not stored. If you buy a print file, we keep your birthday and print text until your download link expires after 30 days, then delete them with the files. <NuxtLink to="/legal/privacy">Privacy details</NuxtLink>.</p>
 
       <NuxtLink to="/" class="btn btn--solid how__cta">Draw my sky</NuxtLink>
     </main>

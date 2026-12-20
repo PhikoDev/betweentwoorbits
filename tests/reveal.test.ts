@@ -68,3 +68,15 @@ describe('reveal scene', () => {
     for (const t of [0, 2, 5, 10, 25, 3, scene.duration]) expect(() => scene.render(ctx, t)).not.toThrow()
   })
 })
+
+describe('print layout', async () => {
+  const { dateLine, cmToPx } = await import('../lib/render/print')
+  const { formatPrice } = await import('../config/products')
+  it('joins the optional text and sizes 40 × 50 cm at 300 dpi', () => {
+    const g = computeOrbits({ sign: 'gemini', birthDate: '1992-06-14' })
+    expect(dateLine(g, {})).toBe('14 June 1992')
+    expect(dateLine(g, { time: ' 14:30 ', place: 'Zürich' })).toBe('14 June 1992, 14:30, Zürich')
+    expect([cmToPx(40), cmToPx(50)]).toEqual([4724, 5906])
+    expect(formatPrice(1900)).toMatch(/CHF.19\.00/)
+  })
+})

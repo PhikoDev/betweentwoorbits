@@ -4,3 +4,4 @@ out
 .output
 .env
 .playwright-mcp
+.data

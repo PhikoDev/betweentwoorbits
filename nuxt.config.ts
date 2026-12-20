@@ -20,9 +20,23 @@ export default defineNuxtConfig({
       link: [{ rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
     },
   },
+  runtimeConfig: {
+    stripeSecretKey: '',
+    stripeWebhookSecret: '',
+    databaseUrl: 'file:.data/orders.db',
+    databaseAuthToken: '',
+    resendApiKey: '',
+    emailFrom: 'between two orbits <hello@example.com>',
+    cronSecret: '',
+    public: { siteUrl: 'http://localhost:3000' },
+  },
   nitro: {
+    storage: {
+      // Paid files. Local disk for development; mount S3/R2 here for production (unstorage driver).
+      orders: { driver: 'fs', base: './.data/orders' },
+    },
     // Native canvas and the ffmpeg binary must stay external to the server bundle.
-    externals: { external: ['@napi-rs/canvas', 'ffmpeg-static'] },
+    externals: { external: ['@napi-rs/canvas', 'ffmpeg-static', '@libsql/client'] },
   },
   vite: {
     server: { fs: { allow: ['.'] } },
