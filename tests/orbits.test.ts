@@ -1,23 +1,37 @@
 import { describe, expect, it } from 'vitest'
-import { SIGNS, SIGN_IDS, computeOrbits, signFromDate, parseDate, utDays } from '../lib/orbits'
+import {
+  SIGNS, SIGN_IDS, ZODIAC, computeOrbits, dateIn, parseDate, signAtBirth, signChangeIn, signChangeOn,
+  signFromDate, signOnDay, utDays, zonedToUtc,
+} from '../lib/orbits'
 import { toSVG } from '../lib/render/svg'
 
-describe('signFromDate', () => {
-  // Every boundary in SPEC §2: last day of one sign, first day of the next.
-  const boundaries: [string, string, string][] = [
-    ['03-20', 'pisces', 'aries'], ['04-19', 'aries', 'taurus'], ['05-20', 'taurus', 'gemini'],
-    ['06-20', 'gemini', 'cancer'], ['07-22', 'cancer', 'leo'], ['08-22', 'leo', 'virgo'],
-    ['09-22', 'virgo', 'libra'], ['10-22', 'libra', 'scorpio'], ['11-21', 'scorpio', 'sagittarius'],
-    ['12-21', 'sagittarius', 'capricorn'], ['01-19', 'capricorn', 'aquarius'], ['02-18', 'aquarius', 'pisces'],
-  ]
-  for (const [last, before, after] of boundaries) {
-    it(`${last} is ${before}, the next day is ${after}`, () => {
-      const d = new Date(`2001-${last}T12:00:00Z`)
-      d.setUTCDate(d.getUTCDate() + 1)
-      expect(signFromDate(`2001-${last}`)).toBe(before)
-      expect(signFromDate(d.toISOString().slice(0, 10))).toBe(after)
-    })
-  }
+describe('sun sign from the Sun\'s position', () => {
+  it('finds the change of sign on 20 January 1992 and asks only that day', () => {
+    const change = signChangeOn('1992-01-20')!
+    expect(change.before).toBe('capricorn')
+    expect(change.after).toBe('aquarius')
+    // 19:32 UTC, 20:32 in Zürich.
+    expect(change.at.toISOString().slice(0, 16)).toBe('1992-01-20T19:32')
+    expect(signChangeIn('1992-01-20', 'Europe/Zurich')).not.toBeNull()
+    expect(signChangeIn('1992-01-19', 'Europe/Zurich')).toBeNull()
+    expect(signChangeIn('1992-01-21', 'Europe/Zurich')).toBeNull()
+  })
+
+  it('gives the sign for a time and place of birth', () => {
+    expect(signAtBirth('1992-01-20', '14:00', 'Europe/Zurich')).toBe('capricorn')
+    expect(signAtBirth('1992-01-20', '20:31', 'Europe/Zurich')).toBe('capricorn')
+    expect(signAtBirth('1992-01-20', '20:34', 'Europe/Zurich')).toBe('aquarius')
+    // Same clock time, other side of the world: already the next sign.
+    expect(signAtBirth('1992-01-20', '14:00', 'America/Los_Angeles')).toBe('aquarius')
+    expect(signOnDay('1992-01-21', 'Europe/Zurich')).toBe('aquarius')
+  })
+
+  it('turns local time into UTC with each zone\'s own history', () => {
+    // Switzerland had no summer time in 1980; it did in 1992.
+    expect(zonedToUtc('1980-07-01', '12:00', 'Europe/Zurich').toISOString()).toBe('1980-07-01T11:00:00.000Z')
+    expect(zonedToUtc('1992-07-01', '12:00', 'Europe/Zurich').toISOString()).toBe('1992-07-01T10:00:00.000Z')
+    expect(dateIn(new Date('1992-01-20T23:30:00Z'), 'Europe/Zurich')).toBe('1992-01-21')
+  })
 
   it('handles the year wrap and leap day', () => {
     expect(signFromDate('1999-12-31')).toBe('capricorn')
@@ -25,14 +39,18 @@ describe('signFromDate', () => {
     expect(signFromDate('2000-02-29')).toBe('pisces')
   })
 
-  it('covers every day of a leap year exactly once', () => {
-    const counts: Record<string, number> = {}
+  it('walks through the zodiac in order over a year, one change a month', () => {
+    const order: string[] = []
+    let changes = 0
     for (let d = new Date(Date.UTC(2000, 0, 1)); d.getUTCFullYear() === 2000; d.setUTCDate(d.getUTCDate() + 1)) {
-      const s = signFromDate(d.toISOString().slice(0, 10))
-      counts[s] = (counts[s] ?? 0) + 1
+      const iso = d.toISOString().slice(0, 10)
+      const s = signFromDate(iso)
+      if (order[order.length - 1] !== s) order.push(s)
+      if (signChangeIn(iso, 'UTC')) changes++
     }
-    expect(Object.keys(counts).sort()).toEqual([...SIGN_IDS].sort())
-    expect(Object.values(counts).reduce((a, b) => a + b, 0)).toBe(366)
+    const start = ZODIAC.indexOf('capricorn')
+    expect(order).toEqual([...ZODIAC.slice(start), ...ZODIAC.slice(0, start), 'capricorn'])
+    expect(changes).toBe(12)
   })
 
   it('rejects bad dates', () => {

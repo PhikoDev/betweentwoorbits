@@ -19,6 +19,11 @@ export default defineNuxtConfig({
         { name: 'theme-color', content: '#faf8ff' },
       ],
       link: [{ rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
+      // Day or night before the first paint (see composables/useSiteMode.ts). Kept tiny and inline on purpose.
+      script: [{
+        tagPosition: 'head',
+        innerHTML: "(function(){var m;try{m=localStorage.getItem('bto-mode')}catch(e){}if(m!=='day'&&m!=='night')m=matchMedia('(prefers-color-scheme: dark)').matches?'night':'day';document.documentElement.dataset.mode=m})()",
+      }],
     },
   },
   runtimeConfig: {

@@ -68,7 +68,7 @@ export function bothNames(a?: string, b?: string): string | undefined {
   return names.length ? names.join(' and ') : undefined
 }
 
-function capital(s: string): string {
+export function capital(s: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1)
 }
 

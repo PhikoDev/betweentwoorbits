@@ -11,6 +11,8 @@ import { THEMES } from '~/lib/themes'
 const props = withDefaults(defineProps<{
   sign: SignId
   date: string
+  /** A second birthday: two planets drawing together. */
+  date2?: string
   /** Seconds for one full drawing. */
   seconds?: number
   /** Start again after a pause. */
@@ -18,7 +20,9 @@ const props = withDefaults(defineProps<{
   label: string
 }>(), { seconds: 14, loop: false })
 
-const theme = THEMES.lavender
+// Follows the site: lavender by day, gold on night.
+const { mode } = useSiteMode()
+const theme = computed(() => THEMES[mode.value === 'night' ? 'night' : 'lavender'])
 const wrap = ref<HTMLDivElement>()
 const thinEl = ref<HTMLCanvasElement>()
 const boldEl = ref<HTMLCanvasElement>()
@@ -46,9 +50,9 @@ function start() {
   const thin = thinEl.value?.getContext('2d')
   const bold = boldEl.value?.getContext('2d')
   if (!thin || !bold || !side) return
-  geom ??= computeOrbits({ sign: props.sign, birthDate: props.date })
+  geom ??= computeOrbits({ sign: props.sign, birthDate: props.date, partner: props.date2 ? { birthDate: props.date2 } : undefined })
   const g = geom
-  const drawer = createLineDrawer(g, side, theme)
+  const drawer = createLineDrawer(g, side, theme.value)
   thin.clearRect(0, 0, side, side)
   bold.clearRect(0, 0, side, side)
   fading.value = false
@@ -97,7 +101,10 @@ onBeforeUnmount(() => {
   observer?.disconnect()
 })
 
-watch(() => [props.sign, props.date], () => {
+// A new mode redraws at once in the new colours.
+watch(mode, () => { if (side) start() })
+
+watch(() => [props.sign, props.date, props.date2], () => {
   geom = null
   if (reduce) return start()
   fading.value = true

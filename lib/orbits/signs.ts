@@ -1,7 +1,8 @@
 import type { SignId, SignInfo } from './types'
 
 /**
- * SPEC §2. Every planet sign is drawn the same way (planet and Earth, seen from the Sun); two
+ * SPEC §2. `from`/`to` are the usual dates, for display only: the sign itself comes from the
+ * Sun's real position (./sunSign.ts). Every planet sign is drawn the same way (planet and Earth, seen from the Sun); two
  * signs share each planet and so share its cycle and step. Cancer and Leo: the Sun and the Moon.
  */
 export const SIGNS: Record<SignId, SignInfo> = {
@@ -35,18 +36,4 @@ export function parseDate(iso: string): { y: number; m: number; d: number } {
     throw new Error(`Invalid date "${iso}"`)
   }
   return { y, m, d }
-}
-
-const key = (m: number, d: number) => m * 100 + d
-
-/** Tropical sun sign from fixed MVP date ranges (SPEC §2). */
-export function signFromDate(iso: string): SignId {
-  const { m, d } = parseDate(iso)
-  const k = key(m, d)
-  for (const s of SIGN_IDS) {
-    const { from, to } = SIGNS[s]
-    const a = key(...from), b = key(...to)
-    if (a <= b ? k >= a && k <= b : k >= a || k <= b) return s
-  }
-  throw new Error(`No sign for ${iso}`) // unreachable: ranges cover the year
 }

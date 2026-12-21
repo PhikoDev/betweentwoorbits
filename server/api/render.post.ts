@@ -1,5 +1,5 @@
 /**
- * POST /api/render { date, sign?, name?, duration?, today?, theme?, format, size? }
+ * POST /api/render { date, sign?, date2?, sign2?, name?, name2?, duration?, today?, theme?, format, size? }
  * Returns the file. Nothing is stored or logged: the birthday lives only for this request.
  * Paid, unwatermarked print files come with checkout (build step 3).
  */
@@ -8,7 +8,8 @@ import { computeOrbits, isSignId, parseDate, signFromDate, type SignId } from '~
 import { drawFrame, type Ctx2D } from '~/lib/render/canvas'
 import { toSVG } from '~/lib/render/svg'
 import { THEMES, FONT_UI, type ThemeId } from '~/lib/themes'
-import { registerFonts, renderRevealMp4 } from '~/lib/video/mp4'
+import { registerFonts } from '~/lib/render/fonts'
+import { renderRevealMp4 } from '~/lib/video/mp4'
 
 const VIDEO_SIZES: Record<string, [number, number]> = {
   '1080x1920': [1080, 1920],
@@ -37,6 +38,7 @@ export default defineEventHandler(async (event) => {
   const sign: SignId = typeof body.sign === 'string' ? (isSignId(body.sign) ? body.sign : bad('Unknown sign.')) : signFromDate(date)
   const date2 = body.date2 ? validDate(body.date2, 'date2') : undefined
   if (date2 && date2 < '1900-01-01') bad('Birthdays from 1900 onwards can be drawn.')
+  const sign2: SignId | undefined = date2 ? (typeof body.sign2 === 'string' && isSignId(body.sign2) ? body.sign2 : signFromDate(date2)) : undefined
   const duration = !date2 && body.duration === 'sinceBirth' ? 'sinceBirth' : 'cycle'
   // "Today" comes from the visitor's clock, so since-birth matches what they watched.
   const today = duration === 'sinceBirth' ? validDate(body.today ?? new Date().toISOString().slice(0, 10), 'today') : undefined
@@ -49,7 +51,7 @@ export default defineEventHandler(async (event) => {
   const format = body.format
   if (format !== 'png' && format !== 'svg' && format !== 'mp4') bad('format must be png, svg or mp4.')
 
-  const geom = computeOrbits({ sign, birthDate: date, duration, endDate: today, partner: date2 ? { birthDate: date2 } : undefined })
+  const geom = computeOrbits({ sign, birthDate: date, duration, endDate: today, partner: date2 ? { birthDate: date2, sign: sign2 } : undefined })
   const base = `betweentwoorbits-${sign}-${date}${date2 ? `-${geom.couple!.b.sign}-${date2}` : ''}${duration === 'sinceBirth' ? '-since-birth' : ''}`
   setHeader(event, 'cache-control', 'no-store')
 

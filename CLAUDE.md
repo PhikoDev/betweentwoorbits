@@ -34,6 +34,6 @@ One pure module, `lib/orbits/`, turns `(sign, birthDate, mode, durationYears)` i
 
 ## Conventions
 - Accuracy matters: astronomy claims in copy must be true. The Venus pattern is approximate and slowly turns; say "drawn from the real sky on your birthday", not "no two shapes alike".
-- Sign from date uses tropical zodiac with fixed date ranges for the MVP (see SPEC). Optional time/place only adds print text.
+- The sign comes from the Sun's real tropical longitude, not fixed date ranges (see SPEC §2). On the day the Sun changes sign the form asks for the sign, or time and place of birth.
 - Do not store birthdates longer than needed for an order. No account needed for the free flow.
 - Keep line weight, alpha and colours in one theme file; print and screen share it.

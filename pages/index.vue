@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { SIGNS, SIGN_IDS, BODY_NAME, type SignId } from '~/lib/orbits'
 import { signName } from '~/lib/reveal/copy'
+import { PRODUCTS, SHIPPING_ZONES, formatPrice } from '~/config/products'
 import { todayIso } from '~/utils/dates'
 
 useHead({ title: 'between two orbits: the sky on your birthday, drawn by your planet and Earth' })
@@ -54,6 +55,13 @@ onMounted(() => {
 })
 onBeforeUnmount(() => io?.disconnect())
 
+// "For two": a Libra and an Aries, Venus and Mars. Also the couple on the framed print.
+const PAIR = { sign: 'libra' as SignId, date: '1990-10-05', date2: '1988-04-02' }
+
+const products = Object.values(PRODUCTS).filter((p) => p.available)
+  .map((p) => ({ id: p.id, label: p.label, summary: p.summary, price: formatPrice(p.amount) }))
+const shippingFrom = formatPrice(Math.min(...SHIPPING_ZONES.map((z) => z.amount)))
+
 const signs = SIGN_IDS.map((id) => {
   const s = SIGNS[id]
   const how = s.mode === 'day' ? 'with Earth' : 'on two rings'
@@ -75,7 +83,7 @@ const signs = SIGN_IDS.map((id) => {
           <figcaption>Venus and Earth, drawing from today’s sky</figcaption>
         </figure>
         <h1 id="hero-title">Since the day you were born, your planet and Earth have been drawing.</h1>
-        <p class="hero__lede">Enter your birthday. We start from where they really stood that day and let them draw.</p>
+        <p class="hero__lede">Enter your birthday, or two. We start from where the planets really stood that day and let them draw.</p>
         <BirthdayForm id-prefix="hero" />
       </section>
 
@@ -94,9 +102,44 @@ const signs = SIGN_IDS.map((id) => {
         </div>
       </section>
 
+      <section class="two" aria-labelledby="two-title">
+        <figure class="two__art">
+          <OrbitCanvas :sign="PAIR.sign" :date="PAIR.date" :date2="PAIR.date2" :seconds="18" loop label="Venus and Mars drawing together, each starting from a different birthday" />
+          <figcaption>Venus and Mars, for a Libra and an Aries</figcaption>
+        </figure>
+        <div class="two__text">
+          <h2 id="two-title">Two birthdays, one drawing</h2>
+          <p class="two__lede">Add the birthday of someone you love. Each planet starts where it stood on its own person’s birthday, and the two draw together.</p>
+          <p class="two__who">For couples, best friends, a parent and a child.</p>
+          <BirthdayForm id-prefix="two" couple />
+        </div>
+      </section>
+
+      <section class="keep" aria-labelledby="keep-title">
+        <div class="keep__text">
+          <h2 id="keep-title">Keep it</h2>
+          <p class="keep__lede">Watching and sharing is free. When you want to keep it, we print it with your names and dates, from the same lines you watched.</p>
+          <ul class="keep__list">
+            <li v-for="p in products" :key="p.id">
+              <span class="keep__name">{{ p.label }}</span>
+              <span class="keep__price">{{ p.price }}</span>
+              <span class="keep__summary">{{ p.summary }}</span>
+            </li>
+          </ul>
+          <p class="keep__note">Shipping from {{ shippingFrom }} to Switzerland, Europe, the UK, North America, Australia and New Zealand. Printed to order.</p>
+        </div>
+        <ClientOnly>
+          <ProductPreview
+            class="keep__art" view="framed" frame="natural" theme="lavender" duration="cycle"
+            :sign="PAIR.sign" :date="PAIR.date" :date2="PAIR.date2" name="Mia" name2="Jonas"
+            label="A framed print of Venus and Mars for Mia and Jonas, standing on a shelf"
+          />
+        </ClientOnly>
+      </section>
+
       <section class="signs" aria-labelledby="signs-title">
         <h2 id="signs-title">Whose drawing is yours</h2>
-        <p class="signs__intro">Each sign takes its classical ruler, drawn with Earth as seen from the Sun. Cancer and Leo take the Moon and the Sun.</p>
+        <p class="signs__intro">Each sign takes its classical ruler, drawn with Earth as seen from the Sun. Cancer and Leo take the Moon and the Sun. The dates shift by a day from year to year; if you were born on the day the Sun changed sign, we ask for your time of birth.</p>
         <ul class="signs__list">
           <li v-for="s in signs" :key="s.id">
             <span class="signs__name">{{ s.name }}</span>
@@ -109,7 +152,7 @@ const signs = SIGN_IDS.map((id) => {
       <section class="again" aria-labelledby="again-title">
         <h2 id="again-title">Draw the sky you were born under</h2>
         <BirthdayForm id-prefix="again" />
-        <p class="again__note">Free to watch and share. Add a second birthday to draw two planets together. Birthdays are used to draw, not stored.</p>
+        <p class="again__note">Free to watch and share. Birthdays are used to draw, not stored.</p>
       </section>
     </main>
 
@@ -198,6 +241,46 @@ const signs = SIGN_IDS.map((id) => {
   .story__steps { padding: 5svh 0 40svh; }
   .story__step { min-height: 55svh; align-items: flex-start; }
   .story__step p { font-size: var(--step-1); }
+}
+
+/* For two: the drawing and its own form, side by side. */
+.two, .keep {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(2rem, 6vw, 6rem);
+  padding: clamp(4rem, 12vh, 8rem) var(--gutter);
+  border-top: 1px solid var(--hair);
+}
+.two h2, .keep h2 { font-size: var(--step-4); color: var(--ink); max-width: 14ch; }
+.two__art { margin: 0; justify-self: center; width: min(100%, 34rem); }
+.two__art figcaption, .keep__note { margin-top: 0.5rem; font-size: var(--step--1); color: var(--dusk); }
+.two__art figcaption { text-align: center; }
+.two__lede, .keep__lede { margin: 1.25rem 0 0.5rem; max-width: 36ch; font: 400 var(--step-1) / 1.5 var(--serif); }
+.two__who { margin-bottom: 2rem; color: var(--dusk); }
+.two__text :deep(.bform) { max-width: 30rem; }
+.two__text :deep(.bform__who) { justify-self: start; }
+.two__text :deep(.bform__actions) { justify-content: flex-start; }
+
+/* Keep: the products, and the framed print on a shelf. */
+.keep__list { list-style: none; margin: 1.75rem 0 1rem; padding: 0; max-width: 30rem; }
+.keep__list li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.15rem 1rem;
+  padding: 0.9rem 0;
+  border-top: 1px solid var(--hair);
+}
+.keep__list li:last-child { border-bottom: 1px solid var(--hair); }
+.keep__name { font: 400 var(--step-2) / 1.2 var(--serif); color: var(--ink); }
+.keep__price { font-variant-numeric: tabular-nums; color: var(--ink); }
+.keep__summary { grid-column: 1 / -1; font-size: var(--step--1); color: var(--dusk); }
+.keep__note { max-width: 30rem; }
+.keep__art { width: 100%; }
+
+@media (max-width: 52rem) {
+  .two, .keep { grid-template-columns: 1fr; }
+  .keep__art { order: -1; }
 }
 
 .signs {

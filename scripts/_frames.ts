@@ -2,7 +2,7 @@ import { createCanvas } from '@napi-rs/canvas'
 import { writeFileSync } from 'node:fs'
 import { computeOrbits, signFromDate } from '../lib/orbits'
 import { createScene, type RevealCtx } from '../lib/reveal/scene'
-import { registerFonts } from '../lib/video/mp4'
+import { registerFonts } from '../lib/render/fonts'
 import { THEMES } from '../lib/themes'
 registerFonts()
 const [date, W, H, out, name] = [process.argv[2]!, Number(process.argv[3]), Number(process.argv[4]), process.argv[5]!, process.argv[6]]

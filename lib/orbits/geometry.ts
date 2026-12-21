@@ -1,4 +1,5 @@
-import { SIGNS, parseDate, signFromDate } from './signs'
+import { SIGNS, parseDate } from './signs'
+import { signFromDate } from './sunSign'
 import { helio, moonLongitude, sunLongitude, utDays } from './ephemeris'
 import type { BodyId, OrbitGeometry, OrbitInput, Point, Segment } from './types'
 

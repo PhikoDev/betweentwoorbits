@@ -17,6 +17,7 @@ const props = defineProps<{
   name?: string
   /** Couples. */
   date2?: string
+  sign2?: SignId
   name2?: string
   time?: string
   place?: string
@@ -29,7 +30,7 @@ const el = ref<HTMLCanvasElement>()
 let raf = 0
 const geom = computed(() => computeOrbits({
   sign: props.sign, birthDate: props.date, duration: props.duration, endDate: props.endDate,
-  partner: props.date2 ? { birthDate: props.date2 } : undefined,
+  partner: props.date2 ? { birthDate: props.date2, sign: props.sign2 } : undefined,
 }))
 
 function draw() {

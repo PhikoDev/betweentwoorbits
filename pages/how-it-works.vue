@@ -8,7 +8,9 @@ useHead({ title: 'How it works: between two orbits' })
     <main class="how">
       <h1>How the drawings are made</h1>
 
-      <p>Your birthday gives your sun sign. Each sign has a classical ruling planet: Mercury, Venus, Mars, Jupiter or Saturn, or for Cancer and Leo, the Moon and the Sun. We use these classical rulers, not Uranus, Neptune or Pluto, because the outer planets move so slowly that their drawing with Earth is only a narrow fan.</p>
+      <p>Your birthday gives your sun sign, worked out from where the Sun really stood, because the day it moves into a new sign shifts from year to year. If you were born on the day it changed sign, we ask for your time and place of birth.</p>
+
+      <p>Each sign has a classical ruling planet: Mercury, Venus, Mars, Jupiter or Saturn, or for Cancer and Leo, the Moon and the Sun. We use these classical rulers, not Uranus, Neptune or Pluto, because the outer planets move so slowly that their drawing with Earth is only a narrow fan.</p>
 
       <h2>Drawn from the real sky</h2>
       <p>The positions come from astronomy-engine, an open-source library that calculates where the planets really are, including their elliptical orbits. The drawing begins with the positions at noon (UTC) on your birthday, seen from above the plane of Earth’s orbit.</p>

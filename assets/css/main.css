@@ -3,14 +3,6 @@
  * Gold is used for "your line" and nothing else.
  */
 :root {
-  --sky: #faf8ff;
-  --mist: #efeafa;
-  --ink: #4b3a78;
-  --text: #3a2f5c;
-  --dusk: #6f6596; /* secondary text: 5.2:1 on --sky */
-  --hair: rgba(75, 58, 120, 0.22);
-  --gold: #c9a24b;
-
   --serif: "Bellefair", Georgia, serif;
   /* Bellefair has no italic: italic lines use Spectral Light Italic, always at weight 300. */
   --serif-italic: "Spectral", Georgia, serif;
@@ -26,7 +18,36 @@
 
   --measure: 34rem;
   --gutter: clamp(1.25rem, 4vw, 3rem);
+}
+
+/*
+ * Colours. Day by default; night when the head script sets <html data-mode="night">.
+ * .mode-day / .mode-night set them for one part of the page: the draw page follows its
+ * drawing's theme, whatever the site mode.
+ */
+:root, .mode-day {
+  --sky: #faf8ff;
+  --mist: #efeafa;
+  --ink: #4b3a78;
+  --text: #3a2f5c;
+  --dusk: #6f6596; /* secondary text: 5.2:1 on --sky */
+  --hair: rgba(75, 58, 120, 0.22);
+  --gold: #c9a24b;
+  --error: #a33a4f;
   color-scheme: light;
+}
+
+/* Night: the "Gold on night" drawing theme as a whole page. */
+:root[data-mode="night"], .mode-night {
+  --sky: #14111f;
+  --mist: #221c33;
+  --ink: #d6cbf2;
+  --text: #ebe6f7;
+  --dusk: #a69dc9; /* secondary text: 7.4:1 on --sky */
+  --hair: rgba(214, 203, 242, 0.2);
+  --gold: #e8c26a;
+  --error: #f29bab;
+  color-scheme: dark;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -39,6 +60,7 @@ html {
 body {
   margin: 0;
   background: var(--sky);
+  transition: background-color 300ms ease, color 300ms ease;
   color: var(--text);
   font-family: var(--sans);
   font-size: var(--step-0);
@@ -70,9 +92,12 @@ a:hover { text-decoration-color: var(--gold); }
 
 .visually-hidden {
   position: absolute !important;
-  width: 1px; height: 1px;
+  top: 0; left: 0;
+  width: 1px !important; height: 1px !important;
+  margin: -1px; padding: 0; border: 0;
   overflow: hidden;
   clip: rect(0 0 0 0);
+  clip-path: inset(50%);
   white-space: nowrap;
 }
 

@@ -1,7 +1,7 @@
 /** Node only: the paid print files, from the same layout as the browser preview. */
 import { createCanvas, PDFDocument } from '@napi-rs/canvas'
 import type { OrbitGeometry } from '../orbits/types'
-import { registerFonts } from '../video/mp4'
+import { registerFonts } from './fonts'
 import type { Theme } from '../themes'
 import { PRINT_FORMATS, cmToPt, cmToPx, drawPrint, type PrintCtx, type PrintText } from './print'
 

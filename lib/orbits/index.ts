@@ -1,4 +1,5 @@
 export * from './types'
-export { SIGNS, SIGN_IDS, isSignId, signFromDate, parseDate } from './signs'
+export { SIGNS, SIGN_IDS, isSignId, parseDate } from './signs'
+export { ZODIAC, dateIn, signAt, signAtBirth, signChangeIn, signChangeOn, signFromDate, signOnDay, zoneOffset, zonedToUtc, type SignChange } from './sunSign'
 export { computeOrbits, DAYS_PER_YEAR, DEFAULT_MAX_SEGMENTS, RING_INNER, RING_OUTER, PERIOD, BODY_NAME } from './geometry'
 export { utDays } from './ephemeris'

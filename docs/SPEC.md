@@ -22,7 +22,7 @@ Every planet sign is drawn the same way (planet and Earth, seen from the Sun). T
 | Aquarius | 20 Jan – 18 Feb | Saturn | day | 29.5 | 12 |
 | Pisces | 19 Feb – 20 Mar | Jupiter | day | 12 | 8 |
 
-Later: compute the exact sun sign from the Sun's ecliptic longitude at the birth moment (needs time + timezone on cusp days). If the birthday is a cusp day and no time is given, let the user pick.
+The dates above are the usual ones, shown on the site. The sign itself comes from the Sun's tropical ecliptic longitude (`lib/orbits/sunSign.ts`). On the day the Sun changes sign in the visitor's time zone (about one day a month), the form asks: pick the sign, or give time and place of birth (a time zone chosen by city, no online lookup). The chosen sign travels in the link as `s` / `s2`.
 
 ## 3. Drawing modes (all positions from astronomy-engine, ecliptic plane, x/y only)
 - **day** (heliocentric): every `step` days, one segment from Earth's heliocentric position to the planet's heliocentric position. All segments are thin.

@@ -6,25 +6,12 @@ import { spawn } from 'node:child_process'
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createRequire } from 'node:module'
-import { createCanvas, GlobalFonts } from '@napi-rs/canvas'
+import { createCanvas } from '@napi-rs/canvas'
 import ffmpegPath from 'ffmpeg-static'
 import type { OrbitGeometry } from '../orbits/types'
 import { createScene, type RevealCtx } from '../reveal/scene'
 import type { Theme } from '../themes'
-
-let fontsReady = false
-export function registerFonts(): void {
-  if (fontsReady) return
-  const require = createRequire(import.meta.url)
-  const file = (pkg: string, name: string) => require.resolve(`${pkg}/files/${name}`)
-  for (const sub of ['latin', 'latin-ext']) {
-    GlobalFonts.registerFromPath(file('@fontsource/bellefair', `bellefair-${sub}-400-normal.woff2`), 'Bellefair')
-    GlobalFonts.registerFromPath(file('@fontsource/spectral', `spectral-${sub}-300-italic.woff2`), 'Spectral Italic')
-    GlobalFonts.registerFromPath(file('@fontsource-variable/jost', `jost-${sub}-wght-normal.woff2`), 'Jost Variable')
-  }
-  fontsReady = true
-}
+import { registerFonts } from '../render/fonts'
 
 export interface VideoOptions {
   geom: OrbitGeometry

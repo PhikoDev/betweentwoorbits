@@ -47,7 +47,7 @@ export default defineEventHandler(async (event) => {
     try { parseDate(birthDate2) } catch { bad('date2 must be a real date as YYYY-MM-DD.') }
     if (birthDate2 < '1900-01-01') bad('Birthdays from 1900 onwards can be drawn.')
   }
-  const sign2 = birthDate2 ? signFromDate(birthDate2) : null
+  const sign2 = birthDate2 ? (typeof body.sign2 === 'string' && isSignId(body.sign2) ? body.sign2 : signFromDate(birthDate2)) : null
   const duration = !birthDate2 && body.duration === 'sinceBirth' ? 'sinceBirth' : 'cycle'
   let endDate: string | null = null
   if (duration === 'sinceBirth') {
@@ -73,7 +73,7 @@ export default defineEventHandler(async (event) => {
     consentAt: physical ? null : now, createdAt: now,
   })
 
-  const partner = birthDate2 ? { birthDate: birthDate2 } : undefined
+  const partner = birthDate2 ? { birthDate: birthDate2, sign: sign2 ?? undefined } : undefined
   const caption = revealCopy(computeOrbits({ sign, birthDate, duration, endDate: endDate ?? undefined, partner })).caption
   const itemName = `${product.label}${frame ? `, ${FRAME_COLORS[frame].label.toLowerCase()} frame` : ''}: ${caption}`
   const shippingParams: Partial<Stripe.Checkout.SessionCreateParams> = zone

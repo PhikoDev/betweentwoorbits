@@ -16,6 +16,7 @@ const props = defineProps<{
   name?: string
   /** Couples: the second birthday and name. */
   date2?: string
+  sign2?: SignId
   name2?: string
 }>()
 const couple = computed(() => Boolean(props.date2))
@@ -77,8 +78,8 @@ async function buy() {
         consent: physical.value ? undefined : true,
         frame: productId.value === 'framed' ? frame.value : undefined,
         country: physical.value ? country.value : undefined,
-        date: props.date, duration: props.duration, today: props.endDate, theme: props.theme,
-        date2: props.date2, name2: couple.value ? printName2.value : undefined,
+        date: props.date, sign: props.sign, duration: props.duration, today: props.endDate, theme: props.theme,
+        date2: props.date2, sign2: props.sign2, name2: couple.value ? printName2.value : undefined,
         name: printName.value, time: couple.value ? undefined : printTime.value, place: printPlace.value,
       }),
     })
@@ -98,7 +99,7 @@ async function buy() {
       <ProductPreview
         :sign="sign" :date="date" :duration="duration" :end-date="endDate" :theme="theme"
         :name="printName" :time="couple ? undefined : printTime" :place="printPlace"
-        :date2="date2" :name2="printName2"
+        :date2="date2" :sign2="sign2" :name2="printName2"
         :view="view" :frame="FRAME_COLORS[frame].hex" :label="previewLabel"
       />
     </div>
@@ -226,14 +227,14 @@ async function buy() {
   width: 100%;
 }
 .field select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: calc(100% - 10px) 55%, calc(100% - 5px) 55%; background-size: 5px 5px; background-repeat: no-repeat; }
-.field select option { color: #1f1c24; }
+.field select option { color: CanvasText; background: Canvas; }
 .field input:focus-visible, .field select:focus-visible { outline: none; border-bottom-color: var(--page-text); box-shadow: 0 1px 0 var(--page-text); }
 .field input::placeholder { color: var(--page-muted); opacity: 0.5; }
 
 .keep__ship { font-size: var(--step--1); color: var(--page-muted); margin-bottom: 1.25rem; max-width: 46ch; }
 .keep__consent { display: grid; grid-template-columns: auto 1fr; gap: 0.6rem; align-items: start; margin-bottom: 1.5rem; font-size: var(--step--1); cursor: pointer; }
 .keep__consent input { margin: 0.25rem 0 0; accent-color: var(--ink); width: 1.05rem; height: 1.05rem; }
-.keep__error { margin-top: 0.75rem; font-size: var(--step--1); color: #a33a4f; }
+.keep__error { margin-top: 0.75rem; font-size: var(--step--1); color: var(--error); }
 .keep__fine { margin-top: 1rem; font-size: var(--step--1); color: var(--page-muted); }
 
 @media (max-width: 52rem) {

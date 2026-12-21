@@ -3,18 +3,43 @@
  * The personal reveal (SPEC §5). Everything is computed here in the browser from the
  * birthday; the canvas plays the same scene the share video records.
  */
-import { computeOrbits, signFromDate, type OrbitGeometry } from '~/lib/orbits'
+import { computeOrbits, isSignId, signFromDate, type OrbitGeometry, type SignId } from '~/lib/orbits'
 import { createScene, type RevealCtx, type Scene } from '~/lib/reveal/scene'
 import { longDate, signName } from '~/lib/reveal/copy'
 import { drawFrame, type Ctx2D } from '~/lib/render/canvas'
 import { THEMES, FONT_DISPLAY, FONT_DISPLAY_ITALIC, FONT_UI, type ThemeId } from '~/lib/themes'
 import { birthdayError, todayIso } from '~/utils/dates'
+import { shareQuery } from '~/utils/share'
+import { shareText } from '~/lib/reveal/share'
 import { saveBlob } from '~/utils/download'
 import { createTonePlayer } from '~/utils/tones'
 
 useHead({ title: 'Your sky, drawn', meta: [{ name: 'robots', content: 'noindex' }] })
 
 const route = useRoute()
+
+// Link preview: the shared drawing, built from the link alone (names only if the link has them).
+// Runs on the server too, so chat apps see it in the first HTML.
+const { public: { siteUrl } } = useRuntimeConfig()
+const shareMeta = computed(() => {
+  const d = typeof route.query.d === 'string' ? route.query.d : ''
+  const d2 = typeof route.query.d2 === 'string' ? route.query.d2 : ''
+  if (birthdayError(d)) return null
+  const couple = Boolean(d2) && !birthdayError(d2)
+  const s = typeof route.query.s === 'string' && isSignId(route.query.s) ? route.query.s : signFromDate(d)
+  const s2 = typeof route.query.s2 === 'string' && isSignId(route.query.s2) ? route.query.s2 : undefined
+  const geom = computeOrbits({ sign: s, birthDate: d, partner: couple ? { birthDate: d2, sign: s2 } : undefined })
+  const n = typeof route.query.n === 'string' ? route.query.n.slice(0, 40) : undefined
+  const n2 = couple && typeof route.query.n2 === 'string' ? route.query.n2.slice(0, 40) : undefined
+  return { text: shareText(geom, n, n2), query: shareQuery(route.query).toString() }
+})
+useSeoMeta({
+  ogTitle: () => shareMeta.value?.text.ogTitle,
+  ogDescription: () => shareMeta.value?.text.description,
+  ogImage: () => shareMeta.value ? `${siteUrl}/api/og?${shareMeta.value.query}` : undefined,
+  ogImageAlt: () => shareMeta.value?.text.alt,
+  ogUrl: () => shareMeta.value ? `${siteUrl}/draw?${shareMeta.value.query}` : undefined,
+})
 const storedName = useRevealName()
 const storedName2 = useRevealName2()
 const date = computed(() => String(route.query.d ?? ''))
@@ -48,7 +73,11 @@ let tones: ReturnType<typeof createTonePlayer> | null = null
 let observer: ResizeObserver | undefined
 let reduce = false
 
-const sign = computed(() => (date.value && !birthdayError(date.value) ? signFromDate(date.value) : null))
+// The sign the form worked out (from the Sun's position, or the visitor's answer on a change day).
+// Without one, the day's default.
+const querySign = (v: unknown): SignId | undefined => (typeof v === 'string' && isSignId(v) ? v : undefined)
+const sign = computed(() => (date.value && !birthdayError(date.value) ? querySign(route.query.s) ?? signFromDate(date.value) : null))
+const sign2 = computed(() => (isCouple.value && !birthdayError(date2.value) ? querySign(route.query.s2) ?? signFromDate(date2.value) : undefined))
 
 function buildGeometry() {
   geom = computeOrbits({
@@ -56,7 +85,7 @@ function buildGeometry() {
     birthDate: date.value,
     duration: isCouple.value ? 'cycle' : span.value,
     endDate: !isCouple.value && span.value === 'sinceBirth' ? todayIso() : undefined,
-    partner: isCouple.value ? { birthDate: date2.value } : undefined,
+    partner: isCouple.value ? { birthDate: date2.value, sign: sign2.value } : undefined,
   })
 }
 
@@ -168,9 +197,13 @@ watch(span, () => {
   void navigateTo({ query }, { replace: true })
   rebuild(false)
 })
-watch(themeId, () => rebuild(false))
+// Before the first scene exists, a theme change has nothing to rebuild.
+let sceneReady = false
+watch(themeId, () => { if (sceneReady) rebuild(false) })
 
 onMounted(async () => {
+  // At night, the drawing starts in its night theme too (the visitor can still pick another).
+  if (document.documentElement.dataset.mode === 'night') themeId.value = 'night'
   error.value = birthdayError(date.value) ?? (isCouple.value ? birthdayError(date2.value) : null)
   if (error.value) return
   reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -182,6 +215,7 @@ onMounted(async () => {
   ]).catch(() => {})
   buildGeometry()
   buildScene()
+  sceneReady = true
   observer = new ResizeObserver(() => {
     const el = stage.value, c = canvas.value
     if (!el || !c) return
@@ -217,7 +251,9 @@ async function downloadVideo() {
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
         date: date.value,
+        sign: sign.value,
         date2: date2.value || undefined,
+        sign2: sign2.value,
         name: name.value || undefined,
         name2: name2.value || undefined,
         duration: span.value,
@@ -275,7 +311,11 @@ async function copyLink() {
   const url = new URL(window.location.href)
   url.search = ''
   url.searchParams.set('d', date.value)
-  if (isCouple.value) url.searchParams.set('d2', date2.value)
+  if (sign.value) url.searchParams.set('s', sign.value)
+  if (isCouple.value) {
+    url.searchParams.set('d2', date2.value)
+    if (sign2.value) url.searchParams.set('s2', sign2.value)
+  }
   else if (span.value === 'sinceBirth') url.searchParams.set('span', 'life')
   if (withName.value && name.value) url.searchParams.set('n', name.value)
   if (withName.value && isCouple.value && name2.value) url.searchParams.set('n2', name2.value)
@@ -293,14 +333,14 @@ watch(span, () => { endDate.value = span.value === 'sinceBirth' ? todayIso() : u
 const summary = computed(() => {
   if (!sign.value) return ''
   if (isCouple.value && !birthdayError(date2.value)) {
-    return `${signName(sign.value)} and ${signName(signFromDate(date2.value))}, ${longDate(date.value)} and ${longDate(date2.value)}`
+    return `${signName(sign.value)} and ${signName(sign2.value!)}, ${longDate(date.value)} and ${longDate(date2.value)}`
   }
   return `${signName(sign.value)}, ${longDate(date.value)}`
 })
 </script>
 
 <template>
-  <div class="draw" :style="{ '--page-bg': theme.background, '--page-text': theme.text, '--page-muted': theme.muted }" :class="{ 'is-night': themeId === 'night' }">
+  <div class="draw" :style="{ '--page-bg': theme.background, '--page-text': theme.text, '--page-muted': theme.muted }" :class="themeId === 'night' ? 'is-night mode-night' : 'mode-day'">
     <template v-if="error">
       <SiteHeader />
       <main class="draw__error">
@@ -363,7 +403,7 @@ const summary = computed(() => {
         <MakeItReal
           v-if="phase === 'done' && sign"
           :sign="sign" :date="date" :duration="isCouple ? 'cycle' : span" :end-date="isCouple ? undefined : endDate"
-          :theme="themeId" :name="name" :date2="date2 || undefined" :name2="name2"
+          :theme="themeId" :name="name" :date2="date2 || undefined" :sign2="sign2" :name2="name2"
         />
       </main>
     </template>
@@ -424,7 +464,7 @@ const summary = computed(() => {
   color: var(--page-muted);
 }
 .draw__note { font-size: var(--step--1); color: var(--page-muted); text-align: center; max-width: 40ch; }
-.draw__note--error { color: #a33a4f; }
+.draw__note--error { color: var(--error); }
 .draw__summary { font: italic 300 var(--step-0) / 1.3 var(--serif-italic); color: var(--page-muted); }
 
 .seg { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; }
@@ -444,10 +484,11 @@ label:has(input:checked) { color: var(--page-text); }
 label:has(input:focus-visible) .swatch { outline: 2px solid var(--page-text); outline-offset: 4px; }
 .share { display: inline-flex; align-items: center; gap: 0.5rem; }
 
-.is-night .btn:not(.btn--quiet) { border-color: var(--page-text); color: var(--page-text); }
-.is-night .btn--solid { background: var(--page-text); color: var(--page-bg); }
-.is-night .btn:not(.btn--quiet):hover { background: rgba(255, 255, 255, 0.06); }
-.is-night .btn--solid:hover { background: var(--page-text); opacity: 0.9; }
+/* Night drawing: buttons in the drawing's cream, the picker's included (:deep). */
+.is-night :deep(.btn:not(.btn--quiet)) { border-color: var(--page-text); color: var(--page-text); }
+.is-night :deep(.btn:not(.btn--quiet):hover) { background: rgba(255, 255, 255, 0.06); }
+.is-night :deep(.btn.btn--solid) { background: var(--page-text); color: var(--page-bg); }
+.is-night :deep(.btn.btn--solid:hover) { background: var(--page-text); opacity: 0.9; }
 .is-night :focus-visible { outline-color: var(--page-text); }
 
 .draw__error {

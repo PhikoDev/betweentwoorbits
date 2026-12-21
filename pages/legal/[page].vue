@@ -27,6 +27,8 @@ const pages: Record<string, LegalPage> = {
         paragraphs: [
           'Your birthday and first name are used in your browser to draw your sky. They are not sent to us and no account is needed. The address of the page holds the date only, unless you choose to share a link that includes your name.',
           'If you download the share video, your birthday and name are sent to our server to make the file. They are used for that request only and are not stored.',
+          'If you share a link to your drawing, the link contains the birthday (and the names, only if you chose to include them). Apps that show a preview of the link fetch a picture made from it; we do not store it.',
+          'If you were born on the day the Sun changed sign, the time and place of birth you enter are used in your browser to work out your sign. They are not sent to us.',
         ],
       },
       {
@@ -40,8 +42,9 @@ const pages: Record<string, LegalPage> = {
       {
         heading: 'Services we use',
         paragraphs: [
-          'Stripe (payment), Prodigi (printing and shipping), Resend (email delivery), [hosting provider, e.g. Vercel] (hosting) and [database provider] (order records). Some of them process data outside Switzerland and the EU under standard contractual clauses.',
+          'Stripe (payment), Prodigi (printing and shipping), Resend (email delivery), Vercel (hosting, and storage of paid files in Vercel Blob) and Turso (order records). Some of them process data outside Switzerland and the EU under standard contractual clauses.',
           'Fonts are served from our own server. We do not use advertising or tracking cookies.',
+          'If you switch between day and night, that choice is kept in your browser (local storage) so the site looks the same next time. It never leaves your device.',
         ],
       },
       { heading: 'Your rights', paragraphs: [`You can ask what we store about you, and have it corrected or deleted, by writing to ${CONTACT}. You can also complain to the Swiss FDPIC or your local data protection authority.`] },
